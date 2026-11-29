@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Тренування">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Тренування</title>
+<style>
+:root{
+  --bg:#000;--card:#111113;--card2:#18181b;--card3:#232327;--line:#222226;--line2:#2e2e33;
+  --text:#f3f3f4;--muted:#8d8d94;--dim:#5a5a60;--red:#e3161e;--red2:#ff3a40;--red-soft:rgba(227,22,30,.15);--ok:#f3f3f4;
+  --tabh:58px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tabh) + 40px)}
+body.notabs{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+input,textarea{font:inherit;color:var(--text)}
+.mono{font-variant-numeric:tabular-nums}
+
+/* Верхня панель */
+#bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:44px;padding:calc(env(safe-area-inset-top) + 4px) 10px 4px;background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#bar .side{min-width:96px;display:flex;align-items:center;gap:4px}
+#bar .side.r{justify-content:flex-end}
+#bar .mid{font-weight:600;font-size:15px;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar.scrolled .mid{opacity:1}
+.navbtn{color:var(--red2);font-size:16px;padding:8px 6px;display:flex;align-items:center;gap:2px}
+.navbtn svg{width:22px;height:22px}
+.iconbtn{width:40px;height:40px;display:grid;place-items:center;color:var(--text)}
+.iconbtn svg{width:22px;height:22px}
+
+main{padding:0 16px;max-width:680px;margin:0 auto}
+h1{font-size:30px;line-height:1.12;margin:6px 0 4px;letter-spacing:-.02em;font-weight:700;word-break:break-word}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:600;margin:28px 2px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2 button,h2 a{color:var(--red2);text-transform:none;letter-spacing:0;font-size:14px;font-weight:500}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+.card{background:var(--card);border-radius:12px;overflow:hidden}
+.card+.card{margin-top:10px}
+.pad{padding:14px 16px}
+.row{display:flex;align-items:stretch;position:relative;background:var(--card);transition:transform .15s}
+.row+.row{box-shadow:inset 0 1px 0 var(--line)}
+.row.dragging{z-index:5;background:var(--card3);transition:none;box-shadow:0 10px 30px rgba(0,0,0,.7);border-radius:10px}
+.rlink{flex:1;display:flex;align-items:center;gap:12px;padding:13px 16px;min-width:0;text-align:left;min-height:52px}
+.grow{flex:1;min-width:0}
+.t{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.s{color:var(--muted);font-size:13.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.handle{flex:none;display:grid;place-items:center;width:44px;margin-left:-8px;color:var(--dim);touch-action:none;cursor:grab}
+.handle svg{width:18px;height:18px}
+.num{flex:none;width:24px;color:var(--red2);font-weight:600;font-size:14px;text-align:center}
+.row.ss .rlink{box-shadow:inset 3px 0 0 var(--red)}
+.tag{display:inline-block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);color:var(--muted);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px;font-weight:600}
+.tag.red{border-color:var(--red);color:var(--red2)}
+.tag.ok{border:0;color:var(--muted);align-self:center;margin-right:14px}
+.mini{align-self:center;margin-right:12px;height:32px;padding:0 14px;border-radius:8px;background:var(--red);color:#fff;font-size:14px;font-weight:600}
+
+.note{white-space:pre-wrap;word-break:break-word}
+.note.empty{color:var(--dim)}
+.notecard{display:block;width:100%;text-align:left}
+mark{background:var(--red-soft);color:var(--red2);border-radius:3px;padding:0 1px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;
+  background:var(--card);color:var(--text);font-weight:600;font-size:15px;margin-top:10px}
+.btn.primary{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--text)}
+.btn.danger{background:transparent;color:var(--red2)}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+
+.empty-state{text-align:center;padding:36px 16px 6px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:16px;font-size:14px;color:var(--muted);white-space:nowrap}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:3px;margin:6px 0 4px}
+.seg button{flex:1;height:34px;border-radius:8px;font-size:14px;color:var(--muted);font-weight:500}
+.seg button.on{background:var(--card3);color:var(--text)}
+.search{width:100%;height:42px;border:0;border-radius:10px;background:var(--card);padding:0 14px;font-size:16px;-webkit-appearance:none;margin-bottom:10px}
+.search:focus{outline:1px solid var(--red)}
+
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card);border-radius:12px;padding:12px 14px}
+.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:2px}
+.kpi .d{font-size:12px;margin-top:2px;color:var(--muted)}
+.kpi .d.up{color:var(--red2)}
+.bars .b{display:grid;grid-template-columns:110px 1fr 28px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.bars .track{height:6px;background:var(--card3);border-radius:3px;overflow:hidden}
+.bars .track i{display:block;height:100%;background:var(--red)}
+.bars .b span:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.chart{background:var(--card);border-radius:12px;padding:10px 8px 6px}
+.chart svg{display:block;width:100%;height:auto}
+.chart-empty{background:var(--card);border-radius:12px;padding:28px 16px;text-align:center;color:var(--dim);font-size:14px}
+
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 8px}
+.cal-h b{font-size:17px;text-transform:capitalize}
+.cal-h button{width:40px;height:36px;color:var(--red2);font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:11px;color:var(--dim);text-align:center;padding-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.cal .d{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal .d.has{background:var(--red);color:#fff;font-weight:600}
+.cal .d.today{box-shadow:inset 0 0 0 1px var(--red2);color:var(--text)}
+.cal .d.sel{box-shadow:inset 0 0 0 2px #fff}
+
+/* Сесія */
+.live{display:flex;justify-content:space-between;align-items:center;background:var(--red);color:#fff;border-radius:12px;padding:12px 16px;margin:8px 0 4px}
+.live .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;opacity:.8}
+.live .mono{font-size:20px;font-weight:600}
+.sesh{display:flex;gap:8px;align-items:stretch}
+.date-in{flex:1;height:44px;border:0;border-radius:10px;background:var(--card);padding:0 12px;font-size:16px;-webkit-appearance:none;min-width:0;color-scheme:dark}
+.clock{flex:none;display:flex;align-items:center;justify-content:center;min-width:96px;border-radius:10px;background:var(--card);font-weight:600;font-size:17px;padding:0 12px}
+.legend{font-size:12px;color:var(--dim);margin:8px 2px 0}
+.ssg{border-left:2px solid var(--red);padding-left:10px;margin-top:14px}
+.ssg .ss-l{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--red2);font-weight:600}
+.ssg .ex{margin-top:8px}
+.ex{background:var(--card);border-radius:12px;padding:14px 12px 10px;margin-top:10px}
+.ex-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ex-h b{font-size:16.5px;font-weight:600}
+.hint{font-size:13px;color:var(--muted);margin-top:3px}
+.hint em{font-style:normal;color:var(--text)}
+.hint.red em,.hint.red{color:var(--red2)}
+.sets{margin-top:10px}
+.set,.set-h{display:grid;grid-template-columns:30px minmax(0,1.65fr) minmax(0,1fr) 42px;gap:6px;align-items:center}
+.set-h{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;padding:0 0 5px}
+.set-h span{text-align:center}
+.set{margin-bottom:6px}
+.set .n{height:40px;border-radius:8px;font-weight:600;color:var(--muted);font-size:14px}
+.set .n.w{color:var(--dim)}
+.set .n.f,.set .n.d{color:var(--red2)}
+.set.pr .n{background:var(--red);color:#fff;font-size:11px;letter-spacing:.04em}
+.wg{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;background:var(--card2);border-radius:8px;height:40px;overflow:hidden}
+.wg button{color:var(--muted);font-size:18px}
+.wg input,.set>input{width:100%;min-width:0;height:40px;border:0;background:transparent;text-align:center;font-size:17px;padding:0;-webkit-appearance:none;font-variant-numeric:tabular-nums}
+.set>input{background:var(--card2);border-radius:8px}
+.set input::placeholder{color:var(--dim)}
+.set input:focus{outline:1px solid var(--red);outline-offset:-1px;border-radius:8px}
+.set.done .wg,.set.done>input{background:#2a0d0f}
+.chk{width:42px;height:40px;border-radius:8px;background:var(--card2);display:grid;place-items:center;color:var(--dim)}
+.chk svg{width:18px;height:18px}
+.set.done .chk{background:var(--red);color:#fff}
+.set.wu .wg,.set.wu>input{opacity:.7}
+.set-tools{display:flex;gap:6px;margin:2px 0 8px}
+.set-tools button{flex:1;height:34px;border-radius:8px;border:1px solid var(--line2);font-size:13.5px;color:var(--muted)}
+textarea.inline{width:100%;border:0;border-radius:8px;background:var(--card2);padding:10px 12px;font-size:15px;resize:none;min-height:42px;-webkit-appearance:none;display:block}
+textarea.inline:focus{outline:1px solid var(--red)}
+textarea.inline::placeholder{color:var(--dim)}
+.saved{font-size:12px;color:var(--dim);text-align:center;margin-top:8px;min-height:16px}
+.ex-menu{color:var(--muted);padding:0 4px 6px 10px;font-size:18px;letter-spacing:1px;line-height:1}
+.ex-name{text-align:left}
+
+/* Таймер відпочинку */
+#timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + var(--tabh) + 10px);z-index:30;max-width:656px;margin:0 auto;
+  display:none;align-items:center;gap:6px;background:var(--card3);border-radius:14px;padding:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+body.notabs #timer{bottom:calc(env(safe-area-inset-bottom) + 12px)}
+#timer.show{display:flex}
+#timer .fill{position:absolute;left:0;top:0;height:3px;background:var(--red);width:0;transition:width .25s linear}
+#timer .tl{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);padding-left:8px}
+#timer .tt{flex:1;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+#timer button{height:40px;min-width:48px;border-radius:10px;background:var(--card2);font-size:14px;font-weight:600}
+#timer.end{background:var(--red)}
+#timer.end button{background:rgba(0,0,0,.25)}
+
+/* Нижня навігація */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;background:rgba(0,0,0,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs a{flex:1;height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--dim);letter-spacing:.02em}
+#tabs a svg{width:23px;height:23px}
+#tabs a.on{color:var(--red2)}
+body.notabs #tabs{display:none}
+
+/* Панель-форма */
+#sheet{position:fixed;inset:0;z-index:50;pointer-events:none}
+#sheet .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
+#sheet .panel{position:absolute;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 12px);background:#0c0c0e;border-top:1px solid var(--line);
+  border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:0 16px calc(env(safe-area-inset-bottom) + 28px);max-width:680px;margin:0 auto}
+#sheet .panel.short{top:auto;max-height:82vh}
+#sheet.open{pointer-events:auto}
+#sheet.open .backdrop{opacity:1}
+#sheet.open .panel{transform:none}
+.ph{position:sticky;top:0;background:#0c0c0e;display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px;z-index:2;gap:8px}
+.ph b{font-size:15px;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link{color:var(--red2);font-size:16px;padding:6px 0;min-width:76px;text-align:left}
+.link.strong{font-weight:600;text-align:right}
+.fld{display:block;margin-top:14px}
+.fld>span{display:block;font-size:11px;color:var(--muted);margin:0 2px 6px;text-transform:uppercase;letter-spacing:.1em}
+.fld input,.fld textarea{width:100%;border:0;border-radius:10px;background:var(--card);padding:12px 14px;font-size:16px;-webkit-appearance:none;color-scheme:dark}
+.fld input:focus,.fld textarea:focus{outline:1px solid var(--red)}
+.fld textarea{resize:vertical;min-height:88px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.fsec{font-size:11px;color:var(--red2);text-transform:uppercase;letter-spacing:.14em;margin:26px 2px 0;font-weight:600}
+.fhelp{font-size:12.5px;color:var(--dim);margin:6px 2px 0}
+.menu .rlink{color:var(--text)}
+.menu .rlink.danger{color:var(--red2)}
+.photo-fld{display:flex;gap:10px;align-items:center}
+.photo-fld img{width:72px;height:96px;object-fit:cover;border-radius:8px;background:var(--card)}
+.photo-fld .btn{margin:0;flex:1;min-height:42px}
+.plist .rlink{min-height:48px}
+
+.gallery{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery button{flex:none;width:96px}
+.gallery img{width:96px;height:128px;object-fit:cover;border-radius:10px;background:var(--card);display:block}
+.gallery span{display:block;font-size:12px;color:var(--muted);margin-top:4px;text-align:center}
+#viewer{position:fixed;inset:0;z-index:70;background:#000;display:none;flex-direction:column}
+#viewer.open{display:flex}
+#viewer .vh{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px}
+#viewer img{flex:1;min-height:0;width:100%;object-fit:contain}
+
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--tabh) + 18px);transform:translate(-50%,20px);opacity:0;
+  background:#26262a;color:#fff;padding:11px 16px;border-radius:12px;font-size:14.5px;transition:.22s;z-index:60;pointer-events:none;
+  max-width:92vw;display:flex;align-items:center;gap:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+body.notabs #toast{bottom:calc(env(safe-area-inset-bottom) + 76px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.act{pointer-events:auto}
+#toast button{color:var(--red2);font-weight:600}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:28px}
+.sumrow{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:12px;padding:12px 4px;margin-top:12px;text-align:center}
+.sumrow .v{font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.sumrow .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.sumrow .red{color:var(--red2)}
+</style>
+</head>
+<body>
+<header id="bar"><div class="side l" id="barL"></div><div class="mid" id="barT"></div><div class="side r" id="barR"></div></header>
+<main id="app"></main>
+<div id="timer"><div class="fill" id="tFill"></div><span class="tl">Відпочинок</span><button data-a="tAdj" data-d="-15">−15</button><div class="tt" id="tTime">0:00</div><button data-a="tAdj" data-d="15">+15</button><button data-a="tStop" aria-label="Зупинити">✕</button></div>
+<nav id="tabs">
+  <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Програми</a>
+  <a href="#/lib" data-tab="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M6 8v8M9 6.5v11M15 6.5v11M18 8v8"/></svg>Вправи</a>
+  <a href="#/stats" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16v-5M12 16V6M17 16v-8"/></svg>Прогрес</a>
+  <a href="#/body" data-tab="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v3"/></svg>Тіло</a>
+  <a href="#/settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Налаштування</a>
+</nav>
+<div id="sheet"></div>
+<div id="viewer"><div class="vh"><span id="vDate" class="muted"></span><button class="link strong" data-a="closeViewer">Закрити</button></div><img id="vImg" alt=""></div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* =========================================================
+   ДАНІ
+   ========================================================= */
+const KEY = 'trenuvannia.v1';          // той самий ключ, що й у першій версії — дані підхоплюються
+const TKEY = 'trenuvannia.timer';
+const MUSCLES = ['Груди','Спина','Плечі','Біцепс','Трицепс','Передпліччя','Прес','Квадрицепс','Біцепс стегна','Сідниці','Литки','Кардіо'];
+const EQUIP = ['Штанга','Гантелі','Тренажер','Блок','Гиря','Власна вага','Еспандер','Інше'];
+const DOW = ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+const DOWL = ['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'];
+const METRICS = [['weight','Вага',null],['bf','Жир','%'],['chest','Груди','см'],['waist','Талія','см'],['hips','Сідниці','см'],['thigh','Стегно','см'],['arm','Біцепс','см'],['neck','Шия','см']];
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const fresh = () => ({v:2, settings:{unit:'kg', step:2.5, rest:90}, library:[], programs:[], sessions:[], body:[], deleted:{}});
+
+function migrate(d){
+  if(!d || !Array.isArray(d.programs)) return fresh();
+  d.settings = Object.assign({unit:'kg', step:2.5, rest:90}, d.settings || {});
+  d.library = d.library || []; d.body = d.body || []; d.deleted = d.deleted || {}; d.sessions = d.sessions || [];
+  if((d.v || 1) < 2){
+    const byName = new Map(); const map = {};
+    for(const L of d.library) byName.set(L.name.trim().toLowerCase(), L);
+    const libFor = (name, notes) => {
+      const k = String(name||'Вправа').trim().toLowerCase(); let L = byName.get(k);
+      if(!L){ L = {id:uid(), name:String(name||'Вправа').trim(), muscles:[], equip:'', notes:notes||'', created:Date.now(), updated:Date.now()}; byName.set(k, L); d.library.push(L); }
+      else if(notes && !(L.notes||'').includes(notes)) L.notes = L.notes ? L.notes + '\n' + notes : notes;
+      return L;
+    };
+    for(const p of d.programs){
+      p.cycle = p.cycle || {weeks:'', start:'', deload:'', pct:'60'}; p.updated = p.updated || p.created || Date.now();
+      for(const w of p.workouts){
+        w.days = w.days || [];
+        if(!w.items){ w.items = (w.exercises||[]).map(e => { const L = libFor(e.name, e.notes); map[e.id] = L.id;
+          return {id:e.id, libId:L.id, sets:e.sets||'', reps:e.reps||'', weight:e.weight||'', rest:e.rest||'', inc:'', ss:''}; }); }
+        delete w.exercises;
+      }
+    }
+    for(const s of d.sessions){
+      s.updated = s.updated || s.created || Date.now();
+      for(const en of s.entries){
+        en.id = en.id || uid();
+        if(!en.libId){ en.libId = (en.exerciseId && map[en.exerciseId]) || libFor(en.name).id; en.itemId = en.exerciseId || null; }
+        delete en.exerciseId; en.ss = en.ss || '';
+        en.sets.forEach(t => { t.t = t.t || ''; });
+      }
+    }
+    d.v = 2;
+  }
+  return d;
+}
+function loadDb(){ try{ return migrate(JSON.parse(localStorage.getItem(KEY))); }catch(e){ return fresh(); } }
+let db = loadDb();
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch(e){ toast('Не вдалося зберегти дані'); return false; }
+}
+save();
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+const touch = o => { if(o) o.updated = Date.now(); };
+const tomb = id => { db.deleted[id] = Date.now(); };
+
+/* Фото — в IndexedDB (локальне сховище для них замале) */
+const idb = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('trenuvannia', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('photos');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const run = async (mode, fn) => { const d = await open(); return new Promise((res, rej) => {
+    const t = d.transaction('photos', mode); const req = fn(t.objectStore('photos'));
+    t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); }); };
+  return { get:id=>run('readonly',s=>s.get(id)), put:(id,v)=>run('readwrite',s=>s.put(v,id)), del:id=>run('readwrite',s=>s.delete(id)), keys:()=>run('readonly',s=>s.getAllKeys()) };
+})();
+const photoCache = new Map();
+async function photoSrc(id){ if(photoCache.has(id)) return photoCache.get(id); try{ const v = await idb.get(id); if(v) photoCache.set(id, v); return v; }catch(e){ return null; } }
+async function cleanupPhotos(){ try{ const used = new Set(db.body.map(b=>b.photo).filter(Boolean)); for(const k of await idb.keys()) if(!used.has(k)) await idb.del(k); }catch(e){} }
+setTimeout(cleanupPhotos, 4000);
+function compressImage(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => { const m = 1280, k = Math.min(1, m / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .8)); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+
+/* =========================================================
+   ДОПОМІЖНЕ
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isoOf = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0,10); };
+const today = () => isoOf(new Date());
+const addDays = (iso, n) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return isoOf(d); };
+const dowOf = iso => (new Date(iso+'T12:00:00').getDay() + 6) % 7 + 1;
+const weekStart = iso => addDays(iso, 1 - dowOf(iso));
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : NaN; };
+const isNum = v => /^\s*\d+([.,]\d+)?\s*$/.test(String(v ?? ''));
+const fmtNum = n => String(Math.round(n * 100) / 100);
+const step = () => num(db.settings.step) || (db.settings.unit === 'lb' ? 5 : 2.5);
+const roundStep = x => { const s = step(); return Math.round(x / s) * s; };
+const U = () => db.settings.unit === 'lb' ? 'фн' : 'кг';
+const e1rm = (w, r) => r <= 1 ? w : w * (1 + r / 30);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function plural(n, one, few, many){ const a = Math.abs(n) % 100, b = a % 10; if(a > 10 && a < 20) return many; if(b === 1) return one; if(b >= 2 && b <= 4) return few; return many; }
+function fmtDate(iso){ if(!iso) return ''; const d = new Date(iso+'T12:00:00'); const o = {day:'numeric', month:'short'}; if(d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString('uk-UA', o).replace('.', ''); }
+function fmtDateLong(iso){ if(!iso) return ''; const s = new Date(iso+'T12:00:00').toLocaleDateString('uk-UA', {weekday:'long', day:'numeric', month:'long'}); return s.charAt(0).toUpperCase() + s.slice(1); }
+function fmtDur(ms){ if(!(ms > 0)) return '0:00'; const s = Math.floor(ms/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`; }
+function fmtMin(ms){ const m = Math.round(ms/60000); if(m < 60) return m + ' хв'; return Math.floor(m/60) + ' год ' + String(m%60).padStart(2,'0') + ' хв'; }
+const fmtClock = ms => { const s = Math.ceil(ms/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const fmtTon = n => Math.round(n).toLocaleString('uk-UA') + ' ' + U();
+const fmtSet = s => (s.w && s.r) ? `${s.w}×${s.r}` : (s.r ? `${s.r} повт.` : (s.w ? `${s.w} ${U()}` : ''));
+const fmtSets = sets => (sets || []).filter(s => s.w || s.r).map(s => (s.t === 'w' ? 'р ' : '') + fmtSet(s)).join(', ');
+function fmtTarget(it){
+  if(!it) return '';
+  const p = [];
+  if(it.sets || it.reps) p.push([it.sets, it.reps].filter(Boolean).join(' × '));
+  if(it.weight) p.push(isNum(it.weight) ? it.weight + ' ' + U() : it.weight);
+  if(it.rest) p.push('відп. ' + (isNum(it.rest) ? it.rest + ' с' : it.rest));
+  return p.join(' · ');
+}
+function hl(text, q){ const t = esc(text); if(!q) return t; const i = String(text).toLowerCase().indexOf(q.toLowerCase()); if(i < 0) return t;
+  const s = String(text), from = Math.max(0, i - 30), pre = from > 0 ? '…' : '';
+  return pre + esc(s.slice(from, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length, i + q.length + 60)) + (i + q.length + 60 < s.length ? '…' : ''); }
+
+const P = id => db.programs.find(p => p.id === id);
+const W = (p, id) => p && p.workouts.find(w => w.id === id);
+const L = id => db.library.find(x => x.id === id);
+const S = id => db.sessions.find(s => s.id === id);
+const libName = (id, fb) => (L(id) || {}).name || fb || 'Вправа';
+const itemOf = (s, en) => { const w = W(P(s.programId), s.workoutId); return w && w.items.find(i => i.id === en.itemId); };
+const sortedDesc = () => [...db.sessions].sort((a,b) => (b.date||'').localeCompare(a.date||'') || (b.created||0) - (a.created||0));
+const sortedAsc = () => sortedDesc().reverse();
+const inProgress = s => s.startedAt && !s.finishedAt && Date.now() - s.startedAt < 12*3600e3;
+
+function entryStats(en){
+  let maxW = -1, best = 0, vol = 0, n = 0, bestSet = null, maxSet = null;
+  for(const t of en.sets){
+    if(t.t === 'w') continue;
+    const r = num(t.r); if(!(r > 0)) continue;
+    const w = num(t.w) > 0 ? num(t.w) : 0;
+    n++; vol += w * r;
+    if(w > maxW || (w === maxW && r > maxSet.r)){ maxW = w; maxSet = {w, r}; }
+    const e = e1rm(w, r); if(e > best){ best = e; bestSet = {w, r}; }
+  }
+  return {maxW: Math.max(0, maxW), best, vol, n, bestSet, maxSet};
+}
+function sessionStats(s){
+  let vol = 0, sets = 0; const ms = {};
+  for(const en of s.entries){ const st = entryStats(en); vol += st.vol; sets += st.n;
+    const lib = L(en.libId); if(lib && st.n) for(const m of lib.muscles || []) ms[m] = (ms[m] || 0) + st.n; }
+  return {vol, sets, muscles:ms, dur: s.startedAt && s.finishedAt ? s.finishedAt - s.startedAt : 0};
+}
+function lastEntry(libId, exceptSid, nonDeload){
+  if(!libId) return null;
+  for(const s of sortedDesc()){
+    if(s.id === exceptSid || (nonDeload && s.deload)) continue;
+    const en = s.entries.find(x => x.libId === libId && x.sets.some(t => t.w || t.r));
+    if(en) return {session:s, entry:en};
+  }
+  return null;
+}
+function prevBest(libId, s){
+  let maxW = 0, best = 0;
+  for(const x of sortedAsc()){
+    if(x.id === s.id) break;
+    for(const en of x.entries) if(en.libId === libId){ const st = entryStats(en); maxW = Math.max(maxW, st.maxW); best = Math.max(best, st.best); }
+  }
+  return {maxW, best};
+}
+function isPR(t, prev){
+  if(t.t === 'w' || !(prev.maxW > 0)) return false;
+  const w = num(t.w), r = num(t.r); if(!(w > 0) || !(r > 0)) return false;
+  return w > prev.maxW + 1e-9 || e1rm(w, r) > prev.best + 1e-9;
+}
+function suggestion(it, last){
+  if(!it || !last || last.session.deload) return null;
+  const nums = String(it.reps || '').match(/\d+/g); if(!nums) return null;
+  const top = +nums[nums.length - 1];
+  const work = last.entry.sets.filter(t => t.t !== 'w' && num(t.r) > 0);
+  const need = parseInt(it.sets) || work.length;
+  if(!work.length || work.length < need || !work.every(t => num(t.r) >= top)) return null;
+  const maxW = Math.max(...work.map(t => num(t.w) || 0)); if(!(maxW > 0)) return null;
+  const inc = num(it.inc) || step();
+  return maxW + inc;
+}
+function cycleInfo(p, iso){
+  const c = p && p.cycle; const weeks = parseInt(c && c.weeks);
+  if(!(weeks > 0) || !c.start) return null;
+  const days = Math.round((new Date((iso||today())+'T12:00:00') - new Date(c.start+'T12:00:00')) / 864e5);
+  const idx = Math.floor(Math.max(0, days) / 7);
+  const week = idx % weeks + 1;
+  const dl = (String(c.deload||'').match(/\d+/g) || []).map(Number);
+  return {week, weeks, deload: dl.includes(week), pct: num(c.pct) || 60, cycleNo: Math.floor(idx / weeks) + 1};
+}
+const cycleText = cy => cy ? `тиждень ${cy.week}/${cy.weeks}${cy.deload ? ' · розвантаження' : ''}` : '';
+function normalizeSS(list){
+  const seen = new Set(); let i = 0;
+  while(i < list.length){
+    const g = list[i].ss; if(!g){ i++; continue; }
+    let j = i; while(j + 1 < list.length && list[j+1].ss === g) j++;
+    if(j === i) list[i].ss = '';
+    else if(seen.has(g)){ const ng = uid(); for(let k = i; k <= j; k++) list[k].ss = ng; seen.add(ng); }
+    else seen.add(g);
+    i = j + 1;
+  }
+}
+const arrMove = (a, from, to) => { const [x] = a.splice(from, 1); a.splice(to, 0, x); };
+
+let toastT;
+function toast(msg, action, ms){
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>` + (action ? `<button type="button">${esc(action.label)}</button>` : '');
+  t.classList.toggle('act', !!action);
+  if(action) t.querySelector('button').onclick = () => { t.classList.remove('show','act'); clearTimeout(toastT); action.fn(); };
+  t.classList.add('show'); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show','act'), ms || (action ? 5000 : 1900));
+}
+function undoable(msg, fn){
+  const snap = JSON.stringify(db);
+  fn(); save(); render();
+  toast(msg, {label:'Скасувати', fn: () => { db = JSON.parse(snap); save(); render(); toast('Відновлено'); }});
+}
+
+const ICON = {
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  handle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const HANDLE = `<span class="handle" aria-label="Перетягнути">${ICON.handle}</span>`;
+
+/* =========================================================
+   ФОРМИ ТА МЕНЮ
+   ========================================================= */
+const sheet = $('#sheet');
+function closeSheet(){
+  sheet.classList.remove('open');
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  setTimeout(() => { if(!sheet.classList.contains('open')) sheet.innerHTML = ''; }, 300);
+}
+function showSheet(){ sheet.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeSheet)); requestAnimationFrame(() => sheet.classList.add('open')); }
+function field(f){
+  if(f.type === 'section') return `<div class="fsec">${esc(f.label)}</div>${f.help ? `<div class="fhelp">${esc(f.help)}</div>` : ''}`;
+  let ctrl;
+  if(f.type === 'textarea') ctrl = `<textarea name="${f.key}" rows="${f.rows||4}" placeholder="${esc(f.ph||'')}">${esc(f.value ?? '')}</textarea>`;
+  else if(f.type === 'chips'){
+    const sel = new Set([].concat(f.value || []).map(String));
+    ctrl = `<div class="chips" data-chips="${f.key}" data-multi="${f.multi ? 1 : 0}">${f.opts.map(o => { const [v, lbl] = Array.isArray(o) ? o : [o, o];
+      return `<button type="button" class="chip ${sel.has(String(v)) ? 'on' : ''}" data-v="${esc(v)}">${esc(lbl)}</button>`; }).join('')}</div>`;
+  }
+  else if(f.type === 'photo') ctrl = `<div class="photo-fld"><img data-prev alt="" ${f.value ? `data-photo="${esc(f.value)}"` : 'style="display:none"'}><label class="btn ghost">Вибрати фото<input type="file" accept="image/*" data-file hidden></label><button type="button" class="btn danger" data-rmphoto ${f.value ? '' : 'style="display:none"'}>Прибрати</button></div>`;
+  else ctrl = `<input name="${f.key}" type="${f.type === 'date' ? 'date' : 'text'}" ${f.im ? `inputmode="${f.im}"` : ''} autocomplete="off" value="${esc(f.value ?? '')}" placeholder="${esc(f.ph||'')}" ${f.req ? 'required' : ''}>`;
+  const tag = f.type === 'chips' || f.type === 'photo' ? 'div' : 'label';
+  return `<${tag} class="fld"><span>${esc(f.label)}</span>${ctrl}</${tag}>${f.help ? `<div class="fhelp">${esc(f.help)}</div>` : ''}`;
+}
+function openForm({title, fields, submit='Зберегти', onSave, extra=[]}){
+  const body = fields.map(f => Array.isArray(f) ? `<div class="grid2">${f.map(field).join('')}</div>` : field(f)).join('');
+  sheet.innerHTML = `<div class="backdrop" data-close></div>
+    <form class="panel" novalidate>
+      <div class="ph"><button type="button" class="link" data-close>Скасувати</button><b>${esc(title)}</b><button class="link strong" type="submit">${esc(submit)}</button></div>
+      ${body}
+      ${extra.length ? `<div class="card menu" style="margin-top:28px">${extra.map((x,i) => `<div class="row"><button type="button" class="rlink ${x.danger ? 'danger' : ''}" data-x="${i}">${esc(x.label)}</button></div>`).join('')}</div>` : ''}
+    </form>`;
+  const fm = sheet.querySelector('form');
+  let photo; // undefined — без змін, null — прибрано, рядок — нове фото
+  fm.querySelectorAll('[data-chips]').forEach(box => box.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if(!b) return; e.preventDefault();
+    if(box.dataset.multi !== '1') box.querySelectorAll('.chip').forEach(c => { if(c !== b) c.classList.remove('on'); });
+    b.classList.toggle('on');
+  }));
+  const fileIn = fm.querySelector('[data-file]');
+  if(fileIn){
+    const prev = fm.querySelector('[data-prev]'), rm = fm.querySelector('[data-rmphoto]');
+    fileIn.addEventListener('change', async () => { const f = fileIn.files[0]; if(!f) return;
+      try{ photo = await compressImage(f); prev.src = photo; prev.style.display = ''; rm.style.display = ''; }catch(e){ toast('Не вдалося відкрити фото'); } });
+    rm.addEventListener('click', e => { e.preventDefault(); photo = null; prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; });
+  }
+  fm.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = {}; for(const [k, val] of new FormData(fm)) if(typeof val === 'string') v[k] = val.trim();
+    fm.querySelectorAll('[data-chips]').forEach(box => { const on = [...box.querySelectorAll('.chip.on')].map(c => c.dataset.v); v[box.dataset.chips] = box.dataset.multi === '1' ? on : (on[0] || ''); });
+    v.photo = photo;
+    const req = fm.querySelector('[required]');
+    if(req && !req.value.trim()){ req.focus(); toast('Вкажіть назву'); return; }
+    if(onSave(v) !== false){ save(); closeSheet(); render(); }
+  });
+  fm.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { const x = extra[+b.dataset.x]; closeSheet(); setTimeout(x.fn, 260); }));
+  showSheet(); hydratePhotos(sheet);
+}
+function openMenu(title, items){
+  sheet.innerHTML = `<div class="backdrop" data-close></div>
+    <div class="panel short">
+      <div class="ph"><span style="min-width:76px"></span><b>${esc(title)}</b><button type="button" class="link strong" data-close>Готово</button></div>
+      <div class="card menu">${items.map((it,i) => `<div class="row"><button class="rlink ${it.danger ? 'danger' : ''}" data-i="${i}">${esc(it.label)}</button></div>`).join('')}</div>
+    </div>`;
+  sheet.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { const it = items[+b.dataset.i]; closeSheet(); setTimeout(it.fn, 240); }));
+  showSheet();
+}
+/* Вибір вправи з бібліотеки */
+function openPicker(title, onPick){
+  let q = '', m = '';
+  sheet.innerHTML = `<div class="backdrop" data-close></div>
+    <div class="panel">
+      <div class="ph"><button type="button" class="link" data-close>Скасувати</button><b>${esc(title)}</b><button type="button" class="link strong" data-new>Нова</button></div>
+      <input class="search" type="search" placeholder="Пошук вправи" data-q>
+      <div class="chips scroll" data-m>${['', ...MUSCLES].map(x => `<button type="button" class="chip ${x === '' ? 'on' : ''}" data-v="${esc(x)}">${esc(x || 'Усі')}</button>`).join('')}</div>
+      <div class="card plist" style="margin-top:12px" data-list></div>
+    </div>`;
+  const list = sheet.querySelector('[data-list]');
+  const draw = () => {
+    const items = db.library.filter(x => (!q || x.name.toLowerCase().includes(q)) && (!m || (x.muscles||[]).includes(m))).sort((a,b) => a.name.localeCompare(b.name, 'uk'));
+    list.innerHTML = items.length ? items.map(x => `<div class="row"><button class="rlink" data-id="${x.id}"><div class="grow"><div class="t">${esc(x.name)}</div>${(x.muscles||[]).length || x.equip ? `<div class="s">${esc([...(x.muscles||[]), x.equip].filter(Boolean).join(' · '))}</div>` : ''}</div></button></div>`).join('')
+      : `<div class="pad muted">Нічого не знайдено. Натисніть «Нова», щоб створити вправу${q ? ` «${esc(q)}»` : ''}.</div>`;
+  };
+  draw();
+  sheet.querySelector('[data-q]').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); draw(); });
+  sheet.querySelector('[data-m]').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; m = b.dataset.v;
+    sheet.querySelectorAll('[data-m] .chip').forEach(c => c.classList.toggle('on', c === b)); draw(); });
+  list.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if(!b) return; closeSheet(); setTimeout(() => onPick(b.dataset.id), 280); });
+  sheet.querySelector('[data-new]').addEventListener('click', () => { const nm = sheet.querySelector('[data-q]').value.trim(); closeSheet();
+    setTimeout(() => libForm(null, x => setTimeout(() => onPick(x.id), 300), nm), 280); });
+  showSheet();
+}
+
+/* =========================================================
+   ФОРМИ СУТНОСТЕЙ
+   ========================================================= */
+function programForm(p){
+  const isNew = !p, c = (p && p.cycle) || {};
+  openForm({
+    title: isNew ? 'Нова програма' : 'Програма',
+    fields:[
+      {key:'name', label:'Назва', value:p && p.name, ph:'Напр. Сила 3 дні', req:true},
+      {key:'notes', label:'Опис і нотатки', type:'textarea', value:p && p.notes, ph:'Мета, правила прогресії…'},
+      {type:'section', label:'Цикл', help:'Необовʼязково. Напр. 4 тижні, де 4-й — розвантажувальний з 60% ваги.'},
+      [{key:'weeks', label:'Тижнів у циклі', value:c.weeks, ph:'4', im:'numeric'}, {key:'start', label:'Початок', type:'date', value:c.start || weekStart(today())}],
+      [{key:'deload', label:'Розвантаж. тижні', value:c.deload, ph:'4', im:'numeric'}, {key:'pct', label:'% ваги', value:c.pct || '60', im:'numeric'}]
+    ],
+    onSave(v){
+      const cycle = {weeks:v.weeks, start:v.start, deload:v.deload, pct:v.pct};
+      if(isNew){ const np = {id:uid(), name:v.name, notes:v.notes, cycle, workouts:[], created:Date.now(), updated:Date.now()}; db.programs.push(np); setTimeout(() => go(`/p/${np.id}`)); }
+      else { Object.assign(p, {name:v.name, notes:v.notes, cycle}); touch(p); }
+    }
+  });
+}
+function workoutForm(p, w){
+  const isNew = !w;
+  openForm({
+    title: isNew ? 'Нове тренування' : 'Тренування',
+    fields:[
+      {key:'name', label:'Назва', value:w && w.name, ph:'Напр. День A — ноги', req:true},
+      {key:'days', label:'Дні за розкладом', type:'chips', multi:true, opts:DOW.map((d,i) => [i+1, d]), value:(w && w.days) || []},
+      {key:'notes', label:'Нотатки', type:'textarea', value:w && w.notes, ph:'Розминка, акценти…'}
+    ],
+    onSave(v){
+      const days = v.days.map(Number).sort();
+      if(isNew){ const nw = {id:uid(), name:v.name, notes:v.notes, days, items:[]}; p.workouts.push(nw); setTimeout(() => go(`/p/${p.id}/w/${nw.id}`)); }
+      else Object.assign(w, {name:v.name, notes:v.notes, days});
+      touch(p);
+    }
+  });
+}
+function itemForm(p, w, it){
+  const i = w.items.indexOf(it), next = w.items[i+1];
+  const extra = [{label:'Картка вправи', fn:() => go('/lib/' + it.libId)}];
+  if(next && (!it.ss || next.ss !== it.ss)) extra.push({label:`Суперсет з «${libName(next.libId)}»`, fn:() => {
+    const g = it.ss || uid(), old = next.ss; it.ss = g;
+    if(old) w.items.forEach(x => { if(x.ss === old) x.ss = g; }); else next.ss = g;
+    normalizeSS(w.items); touch(p); save(); render(); toast('Суперсет створено'); }});
+  if(it.ss) extra.push({label:'Вийти із суперсету', fn:() => { it.ss = ''; normalizeSS(w.items); touch(p); save(); render(); }});
+  extra.push({label:'Прибрати з тренування', danger:true, fn:() => undoable('Вправу прибрано', () => { w.items.splice(w.items.indexOf(it), 1); normalizeSS(w.items); touch(p); })});
+  openForm({
+    title: libName(it.libId),
+    fields:[
+      {type:'section', label:'План'},
+      [{key:'sets', label:'Підходи', value:it.sets, ph:'3', im:'numeric'}, {key:'reps', label:'Повторення', value:it.reps, ph:'8–10'}],
+      [{key:'weight', label:'Вага, ' + U(), value:it.weight, ph:'60', im:'decimal'}, {key:'rest', label:'Відпочинок, с', value:it.rest, ph:String(db.settings.rest || 90), im:'numeric'}],
+      {key:'inc', label:'Крок прогресії, ' + U(), value:it.inc, ph:String(step()), im:'decimal', help:'Якщо минулого разу всі робочі підходи виконано на верхній межі повторень, додаток запропонує додати цю вагу.'}
+    ],
+    extra,
+    onSave(v){ Object.assign(it, {sets:v.sets, reps:v.reps, weight:v.weight.replace(',', '.'), rest:v.rest, inc:v.inc.replace(',', '.')}); touch(p); }
+  });
+}
+function libForm(x, after, presetName){
+  const isNew = !x;
+  openForm({
+    title: isNew ? 'Нова вправа' : 'Вправа',
+    fields:[
+      {key:'name', label:'Назва', value:x ? x.name : presetName, ph:'Напр. Жим гантелей на похилій', req:true},
+      {key:'muscles', label:'Групи мʼязів', type:'chips', multi:true, opts:MUSCLES, value:x ? x.muscles : []},
+      {key:'equip', label:'Обладнання', type:'chips', opts:EQUIP, value:x ? x.equip : ''},
+      {key:'notes', label:'Нотатки', type:'textarea', value:x && x.notes, ph:'Техніка, налаштування тренажера, підказки…'}
+    ],
+    onSave(v){
+      const data = {name:v.name, muscles:v.muscles, equip:v.equip, notes:v.notes, updated:Date.now()};
+      if(isNew){ const n = {id:uid(), created:Date.now(), ...data}; db.library.push(n); if(after) after(n); }
+      else Object.assign(x, data);
+    }
+  });
+}
+function bodyForm(b){
+  const isNew = !b, last = db.body.slice().sort((a,c) => c.date.localeCompare(a.date))[0] || {};
+  const mf = k => { const m = METRICS.find(x => x[0] === k); return {key:k, label:`${m[1]}, ${m[2] || U()}`, value:b ? b[k] : '', ph:last[k] || '', im:'decimal'}; };
+  openForm({
+    title: isNew ? 'Нові заміри' : 'Заміри',
+    fields:[
+      {key:'date', label:'Дата', type:'date', value:b ? b.date : today()},
+      [mf('weight'), mf('bf')], [mf('chest'), mf('waist')], [mf('hips'), mf('thigh')], [mf('arm'), mf('neck')],
+      {key:'photo', label:'Фото прогресу', type:'photo', value:b && b.photo},
+      {key:'notes', label:'Нотатки', type:'textarea', value:b && b.notes, ph:'Самопочуття, харчування…', rows:3}
+    ],
+    extra: isNew ? [] : [{label:'Видалити запис', danger:true, fn:() => undoable('Заміри видалено', () => { db.body = db.body.filter(x => x !== b); tomb(b.id); })}],
+    onSave(v){
+      const t = isNew ? {id:uid(), created:Date.now()} : b;
+      t.date = v.date || today(); t.notes = v.notes;
+      for(const [k] of METRICS) t[k] = (v[k] || '').replace(',', '.');
+      if(typeof v.photo === 'string'){ const id = uid(); photoCache.set(id, v.photo); idb.put(id, v.photo).catch(() => toast('Фото не збережено')); t.photo = id; }
+      else if(v.photo === null) t.photo = null;
+      touch(t); if(isNew) db.body.push(t);
+    }
+  });
+}
+
+/* =========================================================
+   ДІЇ
+   ========================================================= */
+function startSession(p, w){
+  const ex = db.sessions.find(s => s.workoutId === w.id && inProgress(s));
+  if(ex){ go(`/s/${ex.id}`); return; }
+  const cy = cycleInfo(p);
+  const s = {id:uid(), programId:p.id, workoutId:w.id, workoutName:w.name, programName:p.name, date:today(), startedAt:Date.now(), finishedAt:null,
+    notes:'', created:Date.now(), updated:Date.now(), week: cy ? cy.week : null, deload: !!(cy && cy.deload), pct: cy && cy.deload ? cy.pct : 100, entries:[]};
+  for(const it of w.items){
+    const last = lastEntry(it.libId, null, true) || lastEntry(it.libId);
+    const types = last ? last.entry.sets.map(t => t.t || '') : [];
+    const n = last ? last.entry.sets.length : (parseInt(it.sets) || 3);
+    s.entries.push({id:uid(), libId:it.libId, itemId:it.id, name:libName(it.libId), notes:'', ss:it.ss || '', rest:it.rest || '',
+      sets:Array.from({length:clamp(n,1,20)}, (_, i) => ({w:'', r:'', done:false, t:types[i] || ''}))});
+  }
+  db.sessions.push(s); save(); go(`/s/${s.id}`);
+}
+function fillLast(s, en){
+  const last = lastEntry(en.libId, s.id, !s.deload) || lastEntry(en.libId, s.id);
+  if(!last) return false;
+  en.sets = last.entry.sets.map(t => ({w:t.w, r:t.r, t:t.t || '', done:false}));
+  if(s.deload) en.sets.forEach(t => { if(t.t !== 'w' && num(t.w) > 0) t.w = fmtNum(roundStep(num(t.w) * s.pct / 100)); });
+  return true;
+}
+function duplicateProgram(p){
+  const c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.name = p.name + ' (копія)'; c.created = c.updated = Date.now();
+  c.workouts.forEach(w => { w.id = uid(); const map = {}; w.items.forEach(i => { i.id = uid(); if(i.ss){ map[i.ss] = map[i.ss] || uid(); i.ss = map[i.ss]; } }); });
+  db.programs.push(c); save(); go(`/p/${c.id}`); toast('Програму скопійовано');
+}
+function seedExample(){
+  const lib = (name, muscles, equip, notes='') => { const x = db.library.find(l => l.name.toLowerCase() === name.toLowerCase());
+    if(x) return x.id; const n = {id:uid(), name, muscles, equip, notes, created:Date.now(), updated:Date.now()}; db.library.push(n); return n.id; };
+  const it = (libId, sets, reps, weight, rest, ss='') => ({id:uid(), libId, sets, reps, weight, rest, inc:'', ss});
+  const sq = lib('Присідання зі штангою', ['Квадрицепс','Сідниці'], 'Штанга', 'Стопи на ширині плечей, коліна в напрямку носків.');
+  const bp = lib('Жим лежачи', ['Груди','Трицепс'], 'Штанга');
+  const row = lib('Тяга штанги в нахилі', ['Спина','Біцепс'], 'Штанга');
+  const pl = lib('Планка', ['Прес'], 'Власна вага');
+  const dl = lib('Станова тяга', ['Спина','Біцепс стегна','Сідниці'], 'Штанга', 'Спина рівна, штанга близько до ніг.');
+  const ohp = lib('Жим штанги стоячи', ['Плечі','Трицепс'], 'Штанга');
+  const pu = lib('Підтягування', ['Спина','Біцепс'], 'Власна вага');
+  const lu = lib('Випади з гантелями', ['Квадрицепс','Сідниці'], 'Гантелі');
+  const g1 = uid(), g2 = uid();
+  db.programs.push({id:uid(), name:'Фулбоді 3 рази на тиждень', created:Date.now(), updated:Date.now(),
+    notes:'Чергуйте A і B. Коли всі робочі підходи виконано на верхній межі повторень — додавайте вагу.',
+    cycle:{weeks:'4', start:weekStart(today()), deload:'4', pct:'60'},
+    workouts:[
+      {id:uid(), name:'Тренування A', days:[1,5], notes:'Розминка 5–7 хв + 2 легкі підходи першої вправи.',
+        items:[it(sq,'4','6–8','60','120'), it(bp,'4','6–8','50','120'), it(row,'3','8–10','40','60',g1), it(pl,'3','45 с','','60',g1)]},
+      {id:uid(), name:'Тренування B', days:[3], notes:'',
+        items:[it(dl,'3','5','80','150'), it(ohp,'4','6–8','30','90',g2), it(pu,'3','6–10','','90',g2), it(lu,'3','10–12','12','90')]}
+    ]});
+  save(); render(); toast('Додано приклад програми');
+}
+
+/* Експорт / імпорт / синхронізація */
+async function shareOrDownload(name, text, type){
+  try{
+    const file = new File([text], name, {type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); return; }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+async function exportData(){
+  const out = JSON.parse(JSON.stringify(db));
+  const ids = db.body.map(b => b.photo).filter(Boolean);
+  if(ids.length && confirm(`Додати у файл фото прогресу (${ids.length})?\nФайл буде більшим, але фото теж збережуться.`)){
+    out.photos = {}; for(const id of ids){ const v = await photoSrc(id); if(v) out.photos[id] = v; }
+  }
+  await shareOrDownload(`trenuvannia-${today()}.json`, JSON.stringify(out), 'application/json');
+}
+let importMode = 'replace';
+async function restorePhotos(o){ if(o && o.photos) for(const [id, v] of Object.entries(o.photos)){ photoCache.set(id, v); try{ await idb.put(id, v); }catch(e){} } }
+function mergeData(o){
+  const st = x => x.updated || x.created || 0;
+  for(const k of ['library','programs','sessions','body']){
+    const m = new Map(db[k].map(x => [x.id, x]));
+    for(const x of (o[k] || [])){ const cur = m.get(x.id); if(!cur || st(x) > st(cur)) m.set(x.id, x); }
+    db[k] = [...m.values()];
+  }
+  for(const [id, ts] of Object.entries(o.deleted || {})) db.deleted[id] = Math.max(db.deleted[id] || 0, ts);
+  for(const k of ['library','programs','sessions','body']) db[k] = db[k].filter(x => !(db.deleted[x.id] && db.deleted[x.id] >= st(x)));
+}
+$('#importFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if(!f) return;
+  let o;
+  try{ o = JSON.parse(await f.text()); if(!o || !Array.isArray(o.programs) || !Array.isArray(o.sessions)) throw 0; }
+  catch(e){ toast('Файл не схожий на резервну копію'); return; }
+  const photos = o.photos; delete o.photos; o = migrate(o);
+  if(importMode === 'merge'){
+    mergeData(o); await restorePhotos({photos}); save(); render(); toast('Дані обʼєднано');
+  }else{
+    if(!confirm(`Замінити всі поточні дані даними з файлу?\nУ файлі: ${o.programs.length} ${plural(o.programs.length,'програма','програми','програм')}, ${o.sessions.length} ${plural(o.sessions.length,'запис','записи','записів')} тренувань.`)) return;
+    const keep = db.settings; db = o; db.settings = Object.assign({}, keep, o.settings);
+    await restorePhotos({photos}); save(); go('/'); render(); toast('Дані відновлено');
+  }
+});
+const csvCell = v => { v = String(v ?? ''); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const dec = v => String(v ?? '').replace('.', ',');
+function exportCSV(){
+  const TYPES = {'':'робочий', w:'розминка', f:'до відмови', d:'дроп-сет'};
+  const rows = [['Дата','Програма','Тренування','Вправа','Підхід','Тип',`Вага (${U()})`,'Повторення','Виконано','Нотатка до вправи','Нотатка до тренування','Тривалість (хв)']];
+  for(const s of sortedAsc()) for(const en of s.entries) en.sets.forEach((t, i) => {
+    if(!t.w && !t.r && !t.done) return;
+    rows.push([s.date, s.programName || '', s.workoutName, libName(en.libId, en.name), i+1, TYPES[t.t || ''], dec(t.w), t.r, t.done ? 'так' : '', i === 0 ? en.notes : '', i === 0 && en === s.entries[0] ? s.notes : '',
+      s.startedAt && s.finishedAt ? Math.round((s.finishedAt - s.startedAt)/60000) : '']);
+  });
+  shareOrDownload(`trenuvannia-${today()}.csv`, '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n'), 'text/csv');
+}
+function exportBodyCSV(){
+  const rows = [['Дата', ...METRICS.map(m => `${m[1]} (${m[2] || U()})`), 'Нотатки']];
+  for(const b of db.body.slice().sort((a,c) => a.date.localeCompare(c.date))) rows.push([b.date, ...METRICS.map(m => dec(b[m[0]])), b.notes || '']);
+  shareOrDownload(`zamiry-${today()}.csv`, '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n'), 'text/csv');
+}
+function setUnit(u){
+  if(u === db.settings.unit) return;
+  const conv = confirm(`Перерахувати всі збережені ваги в ${u === 'lb' ? 'фунти' : 'кілограми'}?\n\nOK — перерахувати.\nСкасувати — лише змінити позначення.`);
+  const k = u === 'lb' ? 2.20462 : 1/2.20462;
+  const cv = v => isNum(v) ? fmtNum(Math.round(num(v) * k * 2) / 2) : v;
+  if(conv){
+    db.programs.forEach(p => { p.workouts.forEach(w => w.items.forEach(i => { i.weight = cv(i.weight); i.inc = cv(i.inc); })); touch(p); });
+    db.sessions.forEach(s => { s.entries.forEach(en => en.sets.forEach(t => { t.w = cv(t.w); })); touch(s); });
+    db.body.forEach(b => { b.weight = cv(b.weight); touch(b); });
+  }
+  db.settings.unit = u;
+  if(num(db.settings.step) === (u === 'lb' ? 2.5 : 5)) db.settings.step = u === 'lb' ? 5 : 2.5;
+  save(); render(); toast(u === 'lb' ? 'Одиниці: фунти' : 'Одиниці: кілограми');
+}
+
+/* =========================================================
+   ТАЙМЕР ВІДПОЧИНКУ ТА ГОДИННИК ТРЕНУВАННЯ
+   ========================================================= */
+const timer = {end:0, total:0};
+try{ const t = JSON.parse(localStorage.getItem(TKEY)); if(t && t.end > Date.now()) Object.assign(timer, t); }catch(e){}
+const persistTimer = () => { try{ timer.end ? localStorage.setItem(TKEY, JSON.stringify(timer)) : localStorage.removeItem(TKEY); }catch(e){} };
+function startTimer(sec){ timer.total = sec * 1000; timer.end = Date.now() + timer.total; persistTimer(); tick(); }
+function stopTimer(){ timer.end = 0; persistTimer(); $('#timer').classList.remove('show','end'); }
+let actx;
+function unlockAudio(){ try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume(); }catch(e){} }
+document.addEventListener('pointerdown', unlockAudio, {passive:true});
+function beep(){
+  try{ navigator.vibrate && navigator.vibrate([200, 100, 200]); }catch(e){}
+  if(!actx) return;
+  const t0 = actx.currentTime;
+  [0, .28, .56].forEach(o => { const os = actx.createOscillator(), g = actx.createGain(); os.frequency.value = 880;
+    g.gain.setValueAtTime(.0001, t0+o); g.gain.exponentialRampToValueAtTime(.35, t0+o+.02); g.gain.exponentialRampToValueAtTime(.0001, t0+o+.2);
+    os.connect(g); g.connect(actx.destination); os.start(t0+o); os.stop(t0+o+.22); });
+}
+function tick(){
+  const el = $('#timer');
+  if(timer.end){
+    const rem = timer.end - Date.now();
+    if(rem <= 0){
+      timer.end = 0; persistTimer();
+      el.classList.add('show','end'); $('#tTime').textContent = 'Час!'; $('#tFill').style.width = '100%'; beep();
+      setTimeout(() => { if(!timer.end) el.classList.remove('show','end'); }, 4000);
+    }else{
+      el.classList.add('show'); el.classList.remove('end');
+      $('#tTime').textContent = fmtClock(rem); $('#tFill').style.width = (100 * (1 - rem / timer.total)) + '%';
+    }
+  }
+  document.querySelectorAll('[data-elapsed]').forEach(x => { x.textContent = fmtDur(Date.now() - (+x.dataset.elapsed)); });
+}
+setInterval(tick, 250);
+
+/* =========================================================
+   ГРАФІК
+   ========================================================= */
+function chartSVG(pts, unit){
+  pts = pts.filter(p => isFinite(p.y) && p.y > 0);
+  if(pts.length < 2) return `<div class="chart-empty">Графік зʼявиться, коли буде щонайменше 2 записи</div>`;
+  const Wd = 340, H = 160, l = 6, r = 6, t = 22, b = 24;
+  const ts = pts.map((p, i) => i);
+  let x0 = Math.min(...ts), x1 = Math.max(...ts); if(x1 === x0) x1 = x0 + 1;
+  let y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+  const pad = (y1 - y0) * .15 || y1 * .05 || 1; y0 -= pad; y1 += pad;
+  const X = v => l + (v - x0) / (x1 - x0) * (Wd - l - r), Y = v => t + (1 - (v - y0) / (y1 - y0)) * (H - t - b);
+  const xy = pts.map((p, i) => [X(ts[i]), Y(p.y)]);
+  const line = xy.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const area = line + ` L${xy[xy.length-1][0].toFixed(1)} ${H-b} L${xy[0][0].toFixed(1)} ${H-b} Z`;
+  const maxI = pts.reduce((m, p, i) => p.y > pts[m].y ? i : m, 0);
+  const lastP = pts[pts.length-1], firstP = pts[0];
+  const f = v => fmtNum(Math.round(v * 10) / 10);
+  const diff = lastP.y - firstP.y;
+  return `<div class="chart"><svg viewBox="0 0 ${Wd} ${H}" role="img">
+    <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3161e" stop-opacity=".35"/><stop offset="1" stop-color="#e3161e" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${l}" x2="${Wd-r}" y1="${H-b}" y2="${H-b}" stroke="#2a2a2e" stroke-width="1"/>
+    <path d="${area}" fill="url(#gr)"/>
+    <path d="${line}" fill="none" stroke="#ff3a40" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${xy.map((q, i) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${i === xy.length-1 ? 4 : 2.2}" fill="${i === xy.length-1 ? '#fff' : '#ff3a40'}"/>`).join('')}
+    <text x="${l}" y="13" fill="#8d8d94" font-size="11">макс. ${f(pts[maxI].y)} ${unit}</text>
+    <text x="${Wd-r}" y="13" fill="${diff >= 0 ? '#ff3a40' : '#8d8d94'}" font-size="11" text-anchor="end">${diff >= 0 ? '+' : ''}${f(diff)} ${unit}</text>
+    <text x="${l}" y="${H-7}" fill="#5a5a60" font-size="10.5">${esc(fmtDate(firstP.x))}</text>
+    <text x="${Wd-r}" y="${H-7}" fill="#5a5a60" font-size="10.5" text-anchor="end">${esc(fmtDate(lastP.x))}</text>
+  </svg></div>`;
+}
+
+/* =========================================================
+   ЕКРАНИ
+   ========================================================= */
+let ctx = {}, lastPath = null;
+const ui = {libQ:'', libM:'', libE:'', statsTab:'cal', calY:new Date().getFullYear(), calM:new Date().getMonth(), selDay:null, weekOff:0, chart:'w', bodyMetric:'weight', q:''};
+const go = path => { location.hash = '#' + path; };
+const backBtn = (href, label) => `<a class="navbtn" href="#${href}">${ICON.back}<span>${esc(label || 'Назад')}</span></a>`;
+const btnR = (label, action, data='') => `<button class="navbtn" data-a="${action}" ${data}>${esc(label)}</button>`;
+const noteCard = (txt, empty, action) => `<button class="card pad notecard" data-a="${action}"><div class="note ${txt ? '' : 'empty'}">${esc(txt || empty)}</div></button>`;
+const sessionRow = s => { const st = sessionStats(s);
+  return `<div class="row"><a class="rlink" href="#/s/${s.id}"><div class="grow"><div class="t">${esc(s.workoutName)}</div>
+    <div class="s">${esc(fmtDate(s.date))}${st.dur ? ' · ' + fmtMin(st.dur) : ''}${st.vol ? ' · ' + fmtTon(st.vol) : ''}${inProgress(s) ? ' · <span style="color:var(--red2)">триває</span>' : ''}</div></div></a></div>`; };
+
+function vHome(){
+  let h = `<h1>Тренування</h1>`;
+  const live = db.sessions.filter(inProgress).sort((a,b) => b.startedAt - a.startedAt)[0];
+  if(live) h += `<a class="live" href="#/s/${live.id}"><div><div class="lbl">Триває тренування</div><div style="font-weight:600">${esc(live.workoutName)}</div></div><div class="mono" data-elapsed="${live.startedAt}">${fmtDur(Date.now() - live.startedAt)}</div></a>`;
+  const dow = dowOf(today()); const sched = []; let any = false;
+  for(const p of db.programs) for(const w of p.workouts){ if((w.days||[]).length) any = true; if((w.days||[]).includes(dow)) sched.push({p, w}); }
+  if(any){
+    h += `<h2>Сьогодні · ${esc(fmtDateLong(today()))}</h2>`;
+    if(sched.length) h += `<div class="card">${sched.map(({p, w}) => {
+      const done = db.sessions.some(s => s.workoutId === w.id && s.date === today() && s.finishedAt);
+      return `<div class="row"><a class="rlink" href="#/p/${p.id}/w/${w.id}"><div class="grow"><div class="t">${esc(w.name)}</div><div class="s">${esc(p.name)}${cycleInfo(p) ? ' · ' + cycleText(cycleInfo(p)) : ''}</div></div></a>
+        ${done ? '<span class="tag ok">Виконано</span>' : `<button class="mini" data-a="startW" data-p="${p.id}" data-w="${w.id}">Почати</button>`}</div>`; }).join('')}</div>`;
+    else { let nx = null; for(let k = 1; k <= 7 && !nx; k++){ const d = (dow - 1 + k) % 7 + 1; for(const p of db.programs){ const w = p.workouts.find(w => (w.days||[]).includes(d)); if(w){ nx = {d, w}; break; } } }
+      h += `<div class="card pad muted">День відпочинку.${nx ? ` Наступне — ${esc(DOWL[nx.d-1])}: <span style="color:var(--text)">${esc(nx.w.name)}</span>` : ''}</div>`; }
+  }
+  h += `<h2>Програми</h2>`;
+  if(!db.programs.length){
+    h += `<div class="empty-state">Створіть першу тренувальну програму<br>або почніть із прикладу.</div>
+      <button class="btn primary" data-a="newProgram">Створити програму</button><button class="btn ghost" data-a="seed">Почати з прикладу</button>`;
+  }else{
+    h += `<div class="card" data-sort="programs">${db.programs.map((p, i) => { const n = p.workouts.length, cy = cycleInfo(p);
+      return `<div class="row" data-idx="${i}"><a class="rlink" href="#/p/${p.id}"><div class="grow"><div class="t">${esc(p.name)}</div>
+        <div class="s">${n} ${plural(n,'тренування','тренування','тренувань')}${cy ? ' · ' + cycleText(cy) : ''}</div></div></a>${db.programs.length > 1 ? HANDLE : ''}</div>`; }).join('')}</div>
+      <button class="btn ghost" data-a="newProgram">Нова програма</button>`;
+  }
+  const rec = sortedDesc().slice(0, 5);
+  if(rec.length) h += `<h2>Останні тренування</h2><div class="card">${rec.map(sessionRow).join('')}</div>`;
+  return {title:'Тренування', left:'', right:`<a class="iconbtn" href="#/search" aria-label="Пошук">${ICON.search}</a>`, html:h, tab:'home'};
+}
+
+function vProgram(p){
+  if(!p) return vMissing();
+  const cy = cycleInfo(p);
+  let h = `<h1>${esc(p.name)}</h1><p class="sub">${cy ? esc(cycleText(cy)[0].toUpperCase() + cycleText(cy).slice(1)) + (cy.deload ? ` (${cy.pct}% ваги)` : '') : 'Без циклу'}</p>
+    <h2>Опис і нотатки</h2>${noteCard(p.notes, 'Додати опис програми…', 'editProgram')}
+    <h2>Тренування</h2>`;
+  if(p.workouts.length) h += `<div class="card" data-sort="workouts">${p.workouts.map((w, i) => {
+      const n = w.items.length, cnt = db.sessions.filter(s => s.workoutId === w.id).length;
+      const days = (w.days||[]).map(d => DOW[d-1]).join(', ');
+      return `<div class="row" data-idx="${i}"><a class="rlink" href="#/p/${p.id}/w/${w.id}"><span class="num">${i+1}</span><div class="grow"><div class="t">${esc(w.name)}</div>
+        <div class="s">${n} ${plural(n,'вправа','вправи','вправ')}${days ? ' · ' + days : ''}${cnt ? ` · ${cnt} ${plural(cnt,'раз','рази','разів')}` : ''}</div></div></a>${p.workouts.length > 1 ? HANDLE : ''}</div>`; }).join('')}</div>`;
+  else h += `<div class="card pad muted">Додайте тренування — «День A», «Верх тіла» тощо.</div>`;
+  h += `<button class="btn ghost" data-a="newWorkout">Додати тренування</button>`;
+  return {title:p.name, left:backBtn('/', 'Програми'), right:btnR('Ще', 'programMenu'), html:h, tab:'home'};
+}
+
+function vWorkout(p, w){
+  if(!p || !w) return vMissing();
+  const hist = sortedDesc().filter(s => s.workoutId === w.id);
+  const live = db.sessions.find(s => s.workoutId === w.id && inProgress(s));
+  const days = (w.days||[]).map(d => DOW[d-1]).join(', ');
+  let h = `<h1>${esc(w.name)}</h1><p class="sub">${esc(p.name)}${days ? ' · ' + days : ''}</p>
+    <button class="btn primary" data-a="start" ${w.items.length ? '' : 'disabled'}>${live ? 'Продовжити тренування' : 'Почати тренування'}</button>
+    <h2>Нотатки</h2>${noteCard(w.notes, 'Додати нотатки до тренування…', 'editWorkout')}
+    <h2>Вправи</h2>`;
+  if(w.items.length) h += `<div class="card" data-sort="items">${w.items.map((it, i) => {
+      const prevSS = i > 0 && it.ss && w.items[i-1].ss === it.ss;
+      return `<div class="row ${it.ss ? 'ss' : ''}" data-idx="${i}"><button class="rlink" data-a="editItem" data-i="${i}"><span class="num">${i+1}</span><div class="grow">
+        <div class="t">${esc(libName(it.libId))}${it.ss && !prevSS ? '<span class="tag red">Суперсет</span>' : ''}</div>${fmtTarget(it) ? `<div class="s">${esc(fmtTarget(it))}</div>` : ''}</div></button>${w.items.length > 1 ? HANDLE : ''}</div>`; }).join('')}</div>
+    <p class="legend">Натисніть на вправу, щоб змінити план або обʼєднати в суперсет. Перетягуйте за ≡.</p>`;
+  else h += `<div class="card pad muted">Ще немає вправ.</div>`;
+  h += `<button class="btn ghost" data-a="addItem">Додати вправу</button>`;
+  if(hist.length) h += `<h2>Історія · ${hist.length}</h2><div class="card">${hist.slice(0, 30).map(sessionRow).join('')}</div>`;
+  return {title:w.name, left:backBtn(`/p/${p.id}`, 'Програма'), right:btnR('Ще', 'workoutMenu'), html:h, tab:'home'};
+}
+
+function vLibrary(){
+  const h = `<h1>Вправи</h1><p class="sub">${db.library.length} ${plural(db.library.length,'вправа','вправи','вправ')} у бібліотеці</p>
+    <input class="search" type="search" placeholder="Пошук" value="${esc(ui.libQ)}" data-lq>
+    <div class="chips scroll" data-lm>${['', ...MUSCLES].map(x => `<button class="chip ${ui.libM === x ? 'on' : ''}" data-v="${esc(x)}">${esc(x || 'Усі мʼязи')}</button>`).join('')}</div>
+    <div class="chips scroll" data-le style="margin-top:6px">${['', ...EQUIP].map(x => `<button class="chip ${ui.libE === x ? 'on' : ''}" data-v="${esc(x)}">${esc(x || 'Усе обладнання')}</button>`).join('')}</div>
+    <div class="card" style="margin-top:12px" id="libList">${libListHTML()}</div>
+    <button class="btn ghost" data-a="newLib">Нова вправа</button>`;
+  return {title:'Вправи', left:'', right:`<button class="iconbtn" data-a="newLib" aria-label="Нова вправа">${ICON.plus}</button>`, html:h, tab:'lib'};
+}
+function libListHTML(){
+  const q = ui.libQ.toLowerCase();
+  const items = db.library.filter(x => (!q || x.name.toLowerCase().includes(q)) && (!ui.libM || (x.muscles||[]).includes(ui.libM)) && (!ui.libE || x.equip === ui.libE))
+    .sort((a,b) => a.name.localeCompare(b.name, 'uk'));
+  if(!items.length) return `<div class="pad muted">${db.library.length ? 'Нічого не знайдено.' : 'Бібліотека порожня. Вправи зʼявляться тут, коли ви додасте їх у тренування або створите тут.'}</div>`;
+  return items.map(x => { const last = lastEntry(x.id);
+    return `<div class="row"><a class="rlink" href="#/lib/${x.id}"><div class="grow"><div class="t">${esc(x.name)}</div>
+      <div class="s">${esc([...(x.muscles||[]), x.equip].filter(Boolean).join(' · ') || 'Без міток')}${last ? ' · ' + esc(fmtSets(last.entry.sets.filter(t => t.t !== 'w')).split(', ')[0] || '') : ''}</div></div></a></div>`; }).join('');
+}
+
+function vLibItem(x){
+  if(!x) return vMissing('/lib');
+  const hist = []; for(const s of sortedAsc()) for(const en of s.entries) if(en.libId === x.id) hist.push({s, en, st:entryStats(en)});
+  const withSets = hist.filter(o => o.st.n);
+  const bwOnly = withSets.length && withSets.every(o => !(o.st.maxW > 0));
+  const pts = withSets.map(o => ({x:o.s.date, y: ui.chart === 'w' ? (bwOnly ? o.st.maxSet.r : o.st.maxW) : ui.chart === 'e' ? o.st.best : o.st.vol}));
+  const chartUnit = bwOnly && ui.chart === 'w' ? 'повт.' : U();
+  const bestW = withSets.reduce((m, o) => o.st.maxW > (m ? m.st.maxW : -1) ? o : m, null);
+  const bestE = withSets.reduce((m, o) => o.st.best > (m ? m.st.best : -1) ? o : m, null);
+  const used = []; for(const p of db.programs) for(const w of p.workouts) if(w.items.some(i => i.libId === x.id)) used.push({p, w});
+  const tags = [...(x.muscles||[]), x.equip].filter(Boolean);
+  let h = `<h1>${esc(x.name)}</h1><p class="sub">${esc(tags.join(' · ') || 'Без міток')}</p>`;
+  if(withSets.length) h += `<div class="kpis">
+      <div class="kpi"><div class="v">${bwOnly ? bestW.st.maxSet.r + ' повт.' : esc(fmtNum(bestW.st.maxSet.w)) + ' ' + U()}</div><div class="l">${bwOnly ? 'Макс. повторень' : 'Макс. вага'}</div><div class="d">${bwOnly ? '' : `× ${bestW.st.maxSet.r} · `}${esc(fmtDate(bestW.s.date))}</div></div>
+      <div class="kpi"><div class="v">${bestE && bestE.st.best > 0 ? '≈ ' + fmtNum(Math.round(bestE.st.best * 2) / 2) + ' ' + U() : '—'}</div><div class="l">Розрах. 1ПМ</div><div class="d">${bestE && bestE.st.best > 0 ? `${fmtNum(bestE.st.bestSet.w)}×${bestE.st.bestSet.r} · ${esc(fmtDate(bestE.s.date))}` : ''}</div></div></div>`;
+  h += `<h2>Прогрес</h2><div class="seg" data-chart>${[['w','Вага'],['e','1ПМ'],['v','Обсяг']].map(([k,l]) => `<button class="${ui.chart === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>
+    ${chartSVG(pts, chartUnit)}
+    <h2>Нотатки</h2>${noteCard(x.notes, 'Техніка, налаштування, підказки…', 'editLib')}`;
+  h += `<h2>Записи · ${hist.length}</h2>`;
+  h += hist.length ? `<div class="card">${hist.slice().reverse().slice(0, 50).map(({s, en}) => `<div class="row"><a class="rlink" href="#/s/${s.id}"><div class="grow"><div class="t">${esc(fmtDate(s.date))} <span class="muted small">· ${esc(s.workoutName)}</span></div>
+      <div class="s">${esc(fmtSets(en.sets) || '—')}${en.notes ? ' — ' + esc(en.notes) : ''}</div></div></a></div>`).join('')}</div>` : `<div class="card pad muted">Записи зʼявляться після першого тренування з цією вправою.</div>`;
+  if(used.length) h += `<h2>Використовується в</h2><div class="card">${used.map(({p, w}) => `<div class="row"><a class="rlink" href="#/p/${p.id}/w/${w.id}"><div class="grow"><div class="t">${esc(w.name)}</div><div class="s">${esc(p.name)}</div></div></a></div>`).join('')}</div>`;
+  h += `<button class="btn ghost" data-a="editLib">Редагувати</button><button class="btn danger" data-a="delLib">Видалити вправу</button>`;
+  return {title:x.name, left:backBtn('/lib', 'Вправи'), right:'', html:h, tab:'lib'};
+}
+
+function vSession(s){
+  if(!s) return vMissing();
+  const p = P(s.programId), w = W(p, s.workoutId);
+  const backTo = w ? `/p/${p.id}/w/${w.id}` : '/';
+  const live = inProgress(s);
+  const st = sessionStats(s);
+  let prCount = 0;
+  let h = `<h1>${esc(s.workoutName)}</h1><p class="sub">${esc(s.programName || '')}${s.week ? ` · тиждень ${s.week}` : ''}${s.deload ? ` · <span style="color:var(--red2)">розвантаження ${s.pct}%</span>` : ''}</p>
+    <div class="sesh"><input class="date-in" type="date" data-sf="date" value="${esc(s.date)}">
+    <div class="clock mono" ${live ? `data-elapsed="${s.startedAt}"` : ''}>${live ? fmtDur(Date.now() - s.startedAt) : (st.dur ? fmtDur(st.dur) : '—')}</div></div>
+    <div class="btns"><button class="btn ghost" data-a="fillAll">Як минулого разу</button></div>
+    <p class="legend">Номер підходу — змінити тип: Р розминка · В до відмови · Д дроп-сет. Червоний PR — рекорд.</p>`;
+  let openSS = null;
+  s.entries.forEach((en, ei) => {
+    const next = s.entries[ei+1];
+    if(en.ss && en.ss !== openSS){ h += `<div class="ssg"><div class="ss-l">Суперсет</div>`; openSS = en.ss; }
+    const it = itemOf(s, en), lib = L(en.libId);
+    const last = lastEntry(en.libId, s.id, true) || lastEntry(en.libId, s.id);
+    const ls = last ? last.entry.sets : [];
+    const sug = !s.deload ? suggestion(it, last) : null;
+    const planW = it ? num(it.weight) : NaN, planR = it ? (String(it.reps || '').match(/\d+/) || [''])[0] : '';
+    const prev = prevBest(en.libId, s);
+    let hasPR = false;
+    const rows = en.sets.map((t, si) => {
+      let pw = (ls[si] && ls[si].w) || (planW > 0 ? fmtNum(planW) : ''), pr = (ls[si] && ls[si].r) || planR;
+      if(t.t !== 'w' && sug) pw = fmtNum(sug);
+      if(s.deload && t.t !== 'w'){ const base = num(ls[si] && ls[si].w) || planW; if(base > 0) pw = fmtNum(roundStep(base * s.pct / 100)); }
+      const isRec = isPR(t, prev); if(isRec) hasPR = true;
+      const workIdx = en.sets.slice(0, si + 1).filter(x => x.t !== 'w').length;
+      const lbl = isRec ? 'PR' : t.t === 'w' ? 'Р' : t.t === 'f' ? 'В' : t.t === 'd' ? 'Д' : workIdx;
+      return `<div class="set ${t.done ? 'done' : ''} ${t.t === 'w' ? 'wu' : ''} ${isRec ? 'pr' : ''}">
+        <button class="n ${t.t || ''}" data-a="stype" data-ei="${ei}" data-si="${si}">${lbl}</button>
+        <div class="wg"><button data-a="wstep" data-ei="${ei}" data-si="${si}" data-d="-1" aria-label="Менше">−</button><input data-f="w" data-ei="${ei}" data-si="${si}" inputmode="decimal" value="${esc(t.w)}" placeholder="${esc(pw)}"><button data-a="wstep" data-ei="${ei}" data-si="${si}" data-d="1" aria-label="Більше">+</button></div>
+        <input data-f="r" data-ei="${ei}" data-si="${si}" inputmode="numeric" value="${esc(t.r)}" placeholder="${esc(pr)}">
+        <button class="chk" data-a="done" data-ei="${ei}" data-si="${si}" aria-label="Виконано">${ICON.check}</button></div>`;
+    }).join('');
+    if(hasPR) prCount++;
+    h += `<div class="ex">
+      <div class="ex-h"><b>${esc(libName(en.libId, en.name))}</b><button class="ex-menu" data-a="entryMenu" data-ei="${ei}" aria-label="Дії">•••</button></div>
+      ${it && fmtTarget(it) ? `<div class="hint">План: <em>${esc(fmtTarget(it))}</em></div>` : ''}
+      ${last ? `<div class="hint">Минулого разу, ${esc(fmtDate(last.session.date))}: <em>${esc(fmtSets(last.entry.sets))}</em></div>` : ''}
+      ${sug ? `<div class="hint red">Рекомендація: <em>${esc(fmtNum(sug))} ${U()}</em> — минулого разу всі підходи на верхній межі</div>` : ''}
+      ${lib && lib.notes ? `<div class="hint">${esc(lib.notes)}</div>` : ''}
+      <div class="sets"><div class="set-h"><span>#</span><span>Вага, ${U()}</span><span>Повт.</span><span></span></div>${rows}</div>
+      <div class="set-tools"><button data-a="addSet" data-ei="${ei}">+ Підхід</button><button data-a="delSet" data-ei="${ei}" ${en.sets.length > 1 ? '' : 'disabled'}>− Підхід</button></div>
+      <textarea class="inline" rows="1" data-f="notes" data-ei="${ei}" placeholder="Нотатка до вправи">${esc(en.notes)}</textarea>
+    </div>`;
+    if(openSS && (!next || next.ss !== openSS)){ h += `</div>`; openSS = null; }
+  });
+  h += `<button class="btn ghost" data-a="addEntry">Додати вправу</button>
+    <h2>Нотатки до тренування</h2>
+    <textarea class="inline" rows="3" data-sf="notes" placeholder="Самопочуття, сон, енергія…">${esc(s.notes)}</textarea>
+    <div class="saved" id="savedMsg"></div>`;
+  const sum = `<div class="sumrow"><div><div class="v">${st.dur ? fmtMin(st.dur) : '—'}</div><div class="l">Час</div></div><div><div class="v">${Math.round(st.vol).toLocaleString('uk-UA')}</div><div class="l">Обсяг, ${U()}</div></div><div><div class="v">${st.sets}</div><div class="l">Підходи</div></div><div><div class="v ${prCount ? 'red' : ''}">${prCount}</div><div class="l">Рекорди</div></div></div>`;
+  if(s.finishedAt) h = h.replace('<div class="sesh">', sum + '<div style="height:10px"></div><div class="sesh">');
+  h += s.finishedAt ? `<a class="btn primary" href="#${backTo}">Готово</a>` : `<button class="btn primary" data-a="finish">Завершити тренування</button>`;
+  h += `<button class="btn danger" data-a="delSession">Видалити запис</button>`;
+  return {title:s.workoutName, left:backBtn(backTo, w ? 'Тренування' : 'Назад'), right:'', html:h, tab:null, notabs:true};
+}
+
+function vStats(){
+  let h = `<h1>Прогрес</h1><div class="seg" data-stab>${[['cal','Календар'],['week','Тиждень'],['rec','Рекорди']].map(([k,l]) => `<button class="${ui.statsTab === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if(ui.statsTab === 'cal') h += statsCal(); else if(ui.statsTab === 'week') h += statsWeek(); else h += statsRec();
+  return {title:'Прогрес', left:'', right:'', html:h, tab:'stats'};
+}
+function statsCal(){
+  const by = new Map(); for(const s of db.sessions){ if(!by.has(s.date)) by.set(s.date, []); by.get(s.date).push(s); }
+  const weeks = new Set(db.sessions.map(s => weekStart(s.date)));
+  let k = weekStart(today()); if(!weeks.has(k)) k = addDays(k, -7); let streak = 0; while(weeks.has(k)){ streak++; k = addDays(k, -7); }
+  const first = new Date(ui.calY, ui.calM, 1), startDow = (first.getDay() + 6) % 7, daysIn = new Date(ui.calY, ui.calM + 1, 0).getDate();
+  const monthIso = isoOf(first).slice(0, 7);
+  const monthCnt = db.sessions.filter(s => (s.date || '').startsWith(monthIso)).length;
+  const t = today();
+  let cells = DOW.map(d => `<div class="wd">${d}</div>`).join('');
+  for(let i = 0; i < startDow; i++) cells += '<div></div>';
+  for(let d = 1; d <= daysIn; d++){ const iso = monthIso + '-' + String(d).padStart(2, '0');
+    cells += `<button class="d ${by.has(iso) ? 'has' : ''} ${iso === t ? 'today' : ''} ${iso === ui.selDay ? 'sel' : ''}" data-a="selDay" data-d="${iso}">${d}</button>`; }
+  let h = `<div class="kpis" style="margin-top:12px"><div class="kpi"><div class="v">${streak}</div><div class="l">${plural(streak,'тиждень','тижні','тижнів')} поспіль</div></div>
+    <div class="kpi"><div class="v">${monthCnt}</div><div class="l">За місяць</div></div></div>
+    <div class="cal-h"><button data-a="calNav" data-d="-1" aria-label="Попередній місяць">‹</button><b>${esc(first.toLocaleDateString('uk-UA', {month:'long', year:'numeric'}).replace(' р.', ''))}</b><button data-a="calNav" data-d="1" aria-label="Наступний місяць">›</button></div>
+    <div class="cal">${cells}</div>`;
+  if(ui.selDay){ const list = by.get(ui.selDay) || [];
+    h += `<h2>${esc(fmtDateLong(ui.selDay))}</h2>` + (list.length ? `<div class="card">${list.map(sessionRow).join('')}</div>` : `<div class="card pad muted">У цей день тренувань не було.</div>`); }
+  return h;
+}
+function statsWeek(){
+  const mon = addDays(weekStart(today()), 7 * ui.weekOff), sun = addDays(mon, 6);
+  const inW = (a, b) => db.sessions.filter(s => s.date >= a && s.date <= b);
+  const cur = inW(mon, sun), prev = inW(addDays(mon, -7), addDays(mon, -1));
+  const agg = list => list.reduce((a, s) => { const st = sessionStats(s); a.vol += st.vol; a.sets += st.sets; a.dur += st.dur; for(const [m, n] of Object.entries(st.muscles)) a.m[m] = (a.m[m] || 0) + n; return a; }, {vol:0, sets:0, dur:0, m:{}});
+  const A = agg(cur), B = agg(prev);
+  const delta = (a, b, f) => { if(!b) return ''; const d = a - b; return `<div class="d ${d > 0 ? 'up' : ''}">${d > 0 ? '+' : ''}${f(d)} від мин. тижня</div>`; };
+  const ms = Object.entries(A.m).sort((a, b) => b[1] - a[1]); const mx = ms.length ? ms[0][1] : 1;
+  const lbl = `${new Date(mon+'T12:00:00').toLocaleDateString('uk-UA', {day:'numeric', month:'short'})} — ${new Date(sun+'T12:00:00').toLocaleDateString('uk-UA', {day:'numeric', month:'short'})}`.replace(/\./g, '');
+  let h = `<div class="cal-h"><button data-a="weekNav" data-d="-1" aria-label="Попередній тиждень">‹</button><b style="text-transform:none">${ui.weekOff === 0 ? 'Цей тиждень' : esc(lbl)}</b><button data-a="weekNav" data-d="1" ${ui.weekOff >= 0 ? 'disabled' : ''} aria-label="Наступний тиждень">›</button></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${cur.length}</div><div class="l">Тренувань</div>${delta(cur.length, prev.length, d => d)}</div>
+      <div class="kpi"><div class="v">${A.dur ? fmtMin(A.dur) : '—'}</div><div class="l">Час</div></div>
+      <div class="kpi"><div class="v">${Math.round(A.vol).toLocaleString('uk-UA')}</div><div class="l">Тоннаж, ${U()}</div>${delta(A.vol, B.vol, d => Math.round(d).toLocaleString('uk-UA'))}</div>
+      <div class="kpi"><div class="v">${A.sets}</div><div class="l">Робочих підходів</div>${delta(A.sets, B.sets, d => d)}</div></div>
+    <h2>Підходи на групу мʼязів</h2>`;
+  h += ms.length ? `<div class="card pad bars">${ms.map(([m, n]) => `<div class="b"><span>${esc(m)}</span><div class="track"><i style="width:${Math.round(n / mx * 100)}%"></i></div><span>${n}</span></div>`).join('')}</div>`
+    : `<div class="card pad muted">${cur.length ? 'Додайте групи мʼязів вправам у бібліотеці, щоб бачити розподіл.' : 'Цього тижня тренувань ще не було.'}</div>`;
+  if(cur.length) h += `<h2>Тренування</h2><div class="card">${cur.sort((a,b) => a.date.localeCompare(b.date)).map(sessionRow).join('')}</div>`;
+  return h;
+}
+function statsRec(){
+  const rec = [];
+  for(const x of db.library){
+    let bw = null, be = null, bv = null;
+    for(const s of db.sessions) for(const en of s.entries) if(en.libId === x.id){ const st = entryStats(en); if(!st.n) continue;
+      if(!bw || st.maxW > bw.st.maxW) bw = {s, st}; if(!be || st.best > be.st.best) be = {s, st}; if(!bv || st.vol > bv.st.vol) bv = {s, st}; }
+    if(bw) rec.push({x, bw, be, bv});
+  }
+  if(!rec.length) return `<div class="card pad muted" style="margin-top:12px">Рекорди зʼявляться після перших тренувань.</div>`;
+  rec.sort((a, b) => a.x.name.localeCompare(b.x.name, 'uk'));
+  return `<div class="card" style="margin-top:12px">${rec.map(({x, bw, be, bv}) => `<div class="row"><a class="rlink" href="#/lib/${x.id}"><div class="grow"><div class="t">${esc(x.name)}</div>
+    <div class="s">${bw.st.maxW > 0 ? `${fmtNum(bw.st.maxSet.w)} ${U()} × ${bw.st.maxSet.r} (${esc(fmtDate(bw.s.date))}) · 1ПМ ≈ ${fmtNum(Math.round(be.st.best * 2) / 2)} ${U()}` : `${bw.st.maxSet ? bw.st.maxSet.r : ''} повт.`}${bv.st.vol > 0 ? ` · обсяг ${Math.round(bv.st.vol).toLocaleString('uk-UA')} ${U()}` : ''}</div></div></a></div>`).join('')}</div>`;
+}
+
+function vBody(){
+  const list = db.body.slice().sort((a, b) => b.date.localeCompare(a.date));
+  let h = `<h1>Тіло</h1><p class="sub">Заміри та фото прогресу</p>`;
+  if(!list.length) return {title:'Тіло', left:'', right:'', tab:'body', html: h + `<div class="empty-state">Додайте перші заміри, щоб стежити за змінами.</div><button class="btn primary" data-a="newBody">Додати заміри</button>`};
+  const latest = k => list.find(b => num(b[k]) > 0), prevOf = (k, b) => list.find(x => x.date < b.date && num(x[k]) > 0);
+  const cards = METRICS.map(([k, lbl, u]) => { const b = latest(k); if(!b) return ''; const pv = prevOf(k, b); const d = pv ? num(b[k]) - num(pv[k]) : 0;
+    return `<button class="kpi" style="text-align:left" data-a="bodyMetric" data-v="${k}"><div class="v">${esc(b[k])}<span class="muted" style="font-size:13px;font-weight:400"> ${u || U()}</span></div><div class="l">${lbl}</div>${pv && d ? `<div class="d">${d > 0 ? '+' : ''}${fmtNum(d)} з ${esc(fmtDate(pv.date))}</div>` : ''}</button>`; }).join('');
+  const m = METRICS.find(x => x[0] === ui.bodyMetric) || METRICS[0];
+  const pts = list.slice().reverse().filter(b => num(b[m[0]]) > 0).map(b => ({x:b.date, y:num(b[m[0]])}));
+  const photos = list.filter(b => b.photo);
+  h += `<div class="kpis">${cards}</div>
+    <h2>Графік</h2><div class="chips scroll" data-bm>${METRICS.filter(([k]) => latest(k)).map(([k, l]) => `<button class="chip ${m[0] === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>
+    <div style="height:8px"></div>${chartSVG(pts, m[2] || U())}`;
+  if(photos.length) h += `<h2>Фото прогресу</h2><div class="gallery">${photos.map(b => `<button data-a="viewPhoto" data-id="${b.photo}" data-date="${b.date}"><img data-photo="${b.photo}" alt=""><span>${esc(fmtDate(b.date))}</span></button>`).join('')}</div>`;
+  h += `<h2>Записи</h2><div class="card">${list.map(b => `<div class="row"><button class="rlink" data-a="editBody" data-id="${b.id}"><div class="grow"><div class="t">${esc(fmtDate(b.date))}${b.photo ? '<span class="tag">Фото</span>' : ''}</div>
+    <div class="s">${esc(METRICS.filter(([k]) => b[k]).map(([k, l, u]) => `${l} ${b[k]}${u ? (u === '%' ? '%' : ' ' + u) : ' ' + U()}`).join(' · ') || '—')}${b.notes ? ' — ' + esc(b.notes) : ''}</div></div></button></div>`).join('')}</div>
+    <button class="btn ghost" data-a="newBody">Додати заміри</button>`;
+  return {title:'Тіло', left:'', right:`<button class="iconbtn" data-a="newBody" aria-label="Додати заміри">${ICON.plus}</button>`, html:h, tab:'body'};
+}
+
+function vSearch(){
+  return {title:'Пошук', left:backBtn('/', 'Програми'), right:'', tab:'home',
+    html:`<h1>Пошук</h1><input class="search" type="search" placeholder="Назва, нотатка, вправа…" value="${esc(ui.q)}" data-sq autofocus><div id="sres">${searchHTML(ui.q)}</div>`};
+}
+function searchHTML(q){
+  q = q.trim(); if(q.length < 2) return `<p class="muted small">Шукає в програмах, тренуваннях, вправах, нотатках до тренувань і замірах.</p>`;
+  const has = t => String(t || '').toLowerCase().includes(q.toLowerCase());
+  const groups = [];
+  const row = (href, t, s) => `<div class="row"><a class="rlink" href="#${href}"><div class="grow"><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ''}</div></a></div>`;
+  const a = [];
+  for(const p of db.programs){
+    if(has(p.name) || has(p.notes)) a.push(row(`/p/${p.id}`, hl(p.name, q), has(p.notes) ? hl(p.notes, q) : 'Програма'));
+    for(const w of p.workouts) if(has(w.name) || has(w.notes)) a.push(row(`/p/${p.id}/w/${w.id}`, hl(w.name, q), (has(w.notes) ? hl(w.notes, q) : '') || esc(p.name)));
+  }
+  if(a.length) groups.push(['Програми й тренування', a]);
+  const b = db.library.filter(x => has(x.name) || has(x.notes) || (x.muscles||[]).some(has) || has(x.equip)).map(x => row(`/lib/${x.id}`, hl(x.name, q), has(x.notes) ? hl(x.notes, q) : esc([...(x.muscles||[]), x.equip].filter(Boolean).join(' · '))));
+  if(b.length) groups.push(['Вправи', b]);
+  const c = [];
+  for(const s of sortedDesc()){
+    if(has(s.notes)) c.push(row(`/s/${s.id}`, esc(fmtDate(s.date)) + ' · ' + esc(s.workoutName), hl(s.notes, q)));
+    for(const en of s.entries) if(has(en.notes)) c.push(row(`/s/${s.id}`, esc(fmtDate(s.date)) + ' · ' + esc(libName(en.libId, en.name)), hl(en.notes, q)));
+  }
+  if(c.length) groups.push(['Нотатки тренувань', c.slice(0, 60)]);
+  const d = db.body.filter(x => has(x.notes)).map(x => row('/body', esc(fmtDate(x.date)), hl(x.notes, q)));
+  if(d.length) groups.push(['Заміри', d]);
+  if(!groups.length) return `<p class="muted">Нічого не знайдено за «${esc(q)}».</p>`;
+  return groups.map(([t, rows]) => `<h2>${esc(t)} · ${rows.length}</h2><div class="card">${rows.join('')}</div>`).join('');
+}
+
+function vSettings(){
+  const st = db.settings;
+  const h = `<h1>Налаштування</h1>
+    <p class="sub">${db.programs.length} ${plural(db.programs.length,'програма','програми','програм')} · ${db.sessions.length} ${plural(db.sessions.length,'запис','записи','записів')} · ${db.library.length} ${plural(db.library.length,'вправа','вправи','вправ')}</p>
+    <h2>Одиниці</h2><div class="seg" data-unit><button class="${st.unit !== 'lb' ? 'on' : ''}" data-v="kg">Кілограми</button><button class="${st.unit === 'lb' ? 'on' : ''}" data-v="lb">Фунти</button></div>
+    <div class="grid2"><label class="fld"><span>Крок ваги, ${U()}</span><input data-set="step" inputmode="decimal" value="${esc(st.step)}"></label>
+    <label class="fld"><span>Відпочинок, с</span><input data-set="rest" inputmode="numeric" value="${esc(st.rest)}"></label></div>
+    <p class="fhelp">Крок — для кнопок −/+ і рекомендацій. Відпочинок — для вправ, де він не вказаний у плані.</p>
+    <h2>Резервна копія</h2>
+    <div class="card pad muted small">Дані зберігаються лише на цьому пристрої. Зберігайте копію у «Файли» → iCloud Drive.</div>
+    <button class="btn primary" data-a="export">Зберегти резервну копію</button>
+    <button class="btn ghost" data-a="import">Відновити з файлу (замінити)</button>
+    <h2>Синхронізація між пристроями</h2>
+    <div class="card pad muted small">1. На пристрої А: «Зберегти резервну копію» → «Зберегти у Файли» → iCloud Drive.<br>2. На пристрої Б: «Обʼєднати з файлом». Нові й змінені записи додадуться, видалені — видаляться. Потім так само у зворотний бік.</div>
+    <button class="btn ghost" data-a="merge">Обʼєднати з файлом</button>
+    <h2>Експорт у таблицю</h2>
+    <div class="btns"><button class="btn ghost" data-a="csv">Тренування CSV</button><button class="btn ghost" data-a="csvBody">Заміри CSV</button></div>
+    <p class="fhelp">Файли відкриваються в Excel, Numbers і Google Таблицях (роздільник «;»).</p>
+    <h2>Небезпечна зона</h2>
+    <button class="btn danger" data-a="wipe">Видалити всі дані</button>
+    <p class="foot">Тренування · працює офлайн</p>`;
+  return {title:'Налаштування', left:'', right:'', html:h, tab:'settings'};
+}
+function vMissing(back){ return {title:'', left:backBtn(back || '/', 'Назад'), right:'', tab:null, html:`<div class="empty-state">Цей запис не знайдено — можливо, його видалено.</div><a class="btn ghost" href="#${back || '/'}">Назад</a>`}; }
+
+/* =========================================================
+   РЕНДЕР
+   ========================================================= */
+function parse(){
+  const a = (location.hash.slice(1) || '/').split('/').filter(Boolean), c = {};
+  if(a[0] === 'p'){ c.p = P(a[1]); if(a[2] === 'w') c.w = W(c.p, a[3]); c.view = a[2] === 'w' ? 'w' : 'p'; }
+  else if(a[0] === 's'){ c.s = S(a[1]); c.view = 's'; }
+  else if(a[0] === 'lib'){ if(a[1]){ c.L = L(a[1]); c.view = 'li'; } else c.view = 'lib'; }
+  else c.view = ({stats:'stats', body:'body', settings:'settings', search:'search'})[a[0]] || 'home';
+  return c;
+}
+function render(){
+  const path = location.hash || '#/';
+  ctx = parse();
+  const v = ({p:() => vProgram(ctx.p), w:() => vWorkout(ctx.p, ctx.w), s:() => vSession(ctx.s), lib:vLibrary, li:() => vLibItem(ctx.L),
+    stats:vStats, body:vBody, settings:vSettings, search:vSearch, home:vHome})[ctx.view]();
+  $('#barL').innerHTML = v.left; $('#barR').innerHTML = v.right; $('#barT').textContent = v.title;
+  $('#app').innerHTML = v.html;
+  document.body.classList.toggle('notabs', !!v.notabs);
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === v.tab));
+  document.title = v.title ? v.title + ' · Тренування' : 'Тренування';
+  if(path !== lastPath){ window.scrollTo(0, 0); lastPath = path; }
+  document.querySelectorAll('textarea.inline').forEach(autoGrow);
+  hydratePhotos(document); onScroll();
+}
+function hydratePhotos(root){ root.querySelectorAll('img[data-photo]').forEach(async img => { const v = await photoSrc(img.dataset.photo); if(v) img.src = v; }); }
+function autoGrow(t){ t.style.height = 'auto'; t.style.height = Math.max(42, t.scrollHeight) + 'px'; }
+function onScroll(){ $('#bar').classList.toggle('scrolled', window.scrollY > 36); }
+window.addEventListener('scroll', onScroll, {passive:true});
+window.addEventListener('hashchange', render);
+
+/* =========================================================
+   ПОДІЇ
+   ========================================================= */
+const entryAt = d => ctx.s && ctx.s.entries[+d.ei];
+const setAt = d => { const en = entryAt(d); return en && en.sets[+d.si]; };
+const actions = {
+  newProgram: () => programForm(),
+  seed: seedExample,
+  editProgram: () => programForm(ctx.p),
+  programMenu: () => { const p = ctx.p; openMenu(p.name, [
+    {label:'Редагувати програму й цикл', fn:() => programForm(p)},
+    ...(cycleInfo(p) ? [{label:'Почати цикл з цього тижня', fn:() => { p.cycle.start = weekStart(today()); touch(p); save(); render(); toast('Цикл перезапущено'); }}] : []),
+    {label:'Дублювати програму', fn:() => duplicateProgram(p)},
+    {label:'Видалити програму', danger:true, fn:() => { const ids = new Set(p.workouts.map(w => w.id));
+      undoable('Програму видалено', () => { db.programs = db.programs.filter(x => x !== p); tomb(p.id);
+        db.sessions = db.sessions.filter(s => { if(ids.has(s.workoutId)){ tomb(s.id); return false; } return true; }); go('/'); }); }}
+  ]); },
+  newWorkout: () => workoutForm(ctx.p),
+  editWorkout: () => workoutForm(ctx.p, ctx.w),
+  workoutMenu: () => { const p = ctx.p, w = ctx.w; openMenu(w.name, [
+    {label:'Редагувати назву, дні й нотатки', fn:() => workoutForm(p, w)},
+    {label:'Дублювати тренування', fn:() => { const c = JSON.parse(JSON.stringify(w)); c.id = uid(); c.name += ' (копія)'; const map = {};
+      c.items.forEach(i => { i.id = uid(); if(i.ss){ map[i.ss] = map[i.ss] || uid(); i.ss = map[i.ss]; } }); p.workouts.push(c); touch(p); save(); go(`/p/${p.id}/w/${c.id}`); toast('Тренування скопійовано'); }},
+    {label:'Видалити тренування', danger:true, fn:() => undoable('Тренування видалено', () => { p.workouts = p.workouts.filter(x => x !== w); touch(p);
+      db.sessions = db.sessions.filter(s => { if(s.workoutId === w.id){ tomb(s.id); return false; } return true; }); go(`/p/${p.id}`); })}
+  ]); },
+  editItem: d => itemForm(ctx.p, ctx.w, ctx.w.items[+d.i]),
+  addItem: () => { const p = ctx.p, w = ctx.w; openPicker('Додати вправу', id => { const it = {id:uid(), libId:id, sets:'3', reps:'', weight:'', rest:'', inc:'', ss:''};
+    w.items.push(it); touch(p); save(); render(); setTimeout(() => itemForm(p, w, it), 50); }); },
+  start: () => { if(ctx.w.items.length) startSession(ctx.p, ctx.w); },
+  startW: d => { const p = P(d.p), w = W(p, d.w); if(w && w.items.length) startSession(p, w); else if(w) go(`/p/${p.id}/w/${w.id}`); },
+  newLib: () => libForm(null, x => setTimeout(() => go('/lib/' + x.id))),
+  editLib: () => libForm(ctx.L),
+  delLib: () => { const x = ctx.L; let n = 0; db.programs.forEach(p => p.workouts.forEach(w => w.items.forEach(i => { if(i.libId === x.id) n++; })));
+    undoable(n ? `Вправу видалено (і з ${n} ${plural(n,'тренування','тренувань','тренувань')})` : 'Вправу видалено', () => {
+      db.programs.forEach(p => p.workouts.forEach(w => { const b = w.items.length; w.items = w.items.filter(i => i.libId !== x.id); if(w.items.length !== b){ normalizeSS(w.items); touch(p); } }));
+      db.library = db.library.filter(y => y !== x); tomb(x.id); go('/lib'); }); },
+  done: (d, el) => {
+    const s = ctx.s, en = entryAt(d), t = setAt(d); if(!t) return;
+    if(!t.done){
+      const row = el.closest('.set'), iw = row.querySelector('[data-f="w"]'), ir = row.querySelector('[data-f="r"]');
+      if(!t.w && iw.placeholder) t.w = iw.placeholder; if(!t.r && ir.placeholder) t.r = ir.placeholder;
+      t.done = true;
+      const next = s.entries[+d.ei + 1];
+      if(!(en.ss && next && next.ss === en.ss)){ let r = num(en.rest) || num(db.settings.rest) || 90; if(t.t === 'w') r = Math.min(r, 60); startTimer(r); }
+    }else t.done = false;
+    touch(s); save(); render();
+  },
+  stype: d => { const t = setAt(d); if(!t) return; const order = ['', 'w', 'f', 'd']; t.t = order[(order.indexOf(t.t || '') + 1) % 4]; touch(ctx.s); save(); render(); },
+  wstep: (d, el) => { const t = setAt(d); if(!t) return; const inp = el.parentElement.querySelector('input');
+    const base = num(t.w) >= 0 ? num(t.w) : (num(inp.placeholder) || 0); t.w = fmtNum(Math.max(0, base + (+d.d) * step())); touch(ctx.s); save(); render(); },
+  addSet: d => { const en = entryAt(d); const pv = en.sets[en.sets.length - 1] || {}; en.sets.push({w:pv.w || '', r:'', done:false, t:pv.t === 'w' ? '' : (pv.t || '')}); touch(ctx.s); save(); render(); },
+  delSet: d => { const en = entryAt(d); if(en.sets.length > 1){ en.sets.pop(); touch(ctx.s); save(); render(); } },
+  fillAll: () => { const s = ctx.s; let n = 0; s.entries.forEach(en => { if(fillLast(s, en)) n++; });
+    if(n){ touch(s); save(); render(); toast(`Заповнено ${n} ${plural(n,'вправу','вправи','вправ')}`); } else toast('Немає попередніх записів'); },
+  entryMenu: d => { const s = ctx.s, i = +d.ei, en = s.entries[i];
+    openMenu(libName(en.libId, en.name), [
+      {label:'Заповнити як минулого разу', fn:() => { if(fillLast(s, en)){ touch(s); save(); render(); } else toast('Немає попередніх записів'); }},
+      ...(i > 0 ? [{label:'Перемістити вище', fn:() => { arrMove(s.entries, i, i-1); normalizeSS(s.entries); touch(s); save(); render(); }}] : []),
+      ...(i < s.entries.length - 1 ? [{label:'Перемістити нижче', fn:() => { arrMove(s.entries, i, i+1); normalizeSS(s.entries); touch(s); save(); render(); }}] : []),
+      ...(L(en.libId) ? [{label:'Картка вправи', fn:() => go('/lib/' + en.libId)}] : []),
+      {label:'Прибрати з цього тренування', danger:true, fn:() => undoable('Вправу прибрано', () => { s.entries.splice(i, 1); normalizeSS(s.entries); touch(s); })}
+    ]); },
+  addEntry: () => { const s = ctx.s; openPicker('Додати вправу', id => {
+    const last = lastEntry(id, s.id); const n = last ? last.entry.sets.length : 3;
+    s.entries.push({id:uid(), libId:id, itemId:null, name:libName(id), notes:'', ss:'', rest:'', sets:Array.from({length:clamp(n,1,20)}, () => ({w:'', r:'', done:false, t:''}))});
+    touch(s); save(); render(); }); },
+  finish: () => { const s = ctx.s; s.finishedAt = Date.now(); if(!s.startedAt) s.startedAt = s.finishedAt; touch(s); stopTimer(); save(); render(); window.scrollTo(0, 0); toast('Тренування завершено'); },
+  delSession: () => { const s = ctx.s, p = P(s.programId), w = W(p, s.workoutId);
+    undoable('Запис видалено', () => { db.sessions = db.sessions.filter(x => x !== s); tomb(s.id); go(w ? `/p/${p.id}/w/${w.id}` : '/'); }); },
+  tAdj: d => { if(!timer.end) return; timer.end += (+d.d) * 1000; timer.total = Math.max(1000, timer.total + (+d.d) * 1000); persistTimer(); tick(); },
+  tStop: stopTimer,
+  calNav: d => { let m = ui.calM + (+d.d), y = ui.calY; if(m < 0){ m = 11; y--; } if(m > 11){ m = 0; y++; } ui.calM = m; ui.calY = y; ui.selDay = null; render(); },
+  selDay: d => { ui.selDay = ui.selDay === d.d ? null : d.d; render(); },
+  weekNav: d => { ui.weekOff = Math.min(0, ui.weekOff + (+d.d)); render(); },
+  newBody: () => bodyForm(),
+  editBody: d => bodyForm(db.body.find(b => b.id === d.id)),
+  bodyMetric: d => { ui.bodyMetric = d.v; render(); },
+  viewPhoto: async d => { const v = await photoSrc(d.id); if(!v) return; $('#vImg').src = v; $('#vDate').textContent = fmtDateLong(d.date); $('#viewer').classList.add('open'); },
+  closeViewer: () => $('#viewer').classList.remove('open'),
+  export: exportData,
+  import: () => { importMode = 'replace'; $('#importFile').click(); },
+  merge: () => { importMode = 'merge'; $('#importFile').click(); },
+  csv: exportCSV, csvBody: exportBodyCSV,
+  wipe: () => { if(!confirm('Видалити ВСІ програми, вправи, історію та заміри з цього пристрою?')) return;
+    if(!confirm('Точно? Радимо спершу зберегти резервну копію. Цю дію не можна скасувати.')) return;
+    const st = db.settings; db = fresh(); db.settings = st; save(); cleanupPhotos(); go('/'); toast('Дані видалено'); }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]');
+  if(t && !t.disabled){ const fn = actions[t.dataset.a]; if(fn){ e.preventDefault(); fn(t.dataset, t); return; } }
+  const seg = e.target.closest('[data-chart] button, [data-stab] button, [data-bm] .chip, [data-unit] button, [data-lm] .chip, [data-le] .chip');
+  if(!seg) return;
+  const box = seg.parentElement, v = seg.dataset.v;
+  if(box.matches('[data-chart]')) ui.chart = v;
+  else if(box.matches('[data-stab]')) ui.statsTab = v;
+  else if(box.matches('[data-bm]')) ui.bodyMetric = v;
+  else if(box.matches('[data-unit]')){ setUnit(v); return; }
+  else if(box.matches('[data-lm]')) ui.libM = v;
+  else if(box.matches('[data-le]')) ui.libE = v;
+  render();
+});
+
+let saveT;
+function savedSoon(){ clearTimeout(saveT); const m = $('#savedMsg'); if(m) m.textContent = 'Збереження…';
+  saveT = setTimeout(() => { if(save()){ const m = $('#savedMsg'); if(m) m.textContent = 'Збережено'; } }, 350); }
+function onField(e){
+  const t = e.target;
+  if(t.matches('[data-lq]')){ ui.libQ = t.value; $('#libList').innerHTML = libListHTML(); return; }
+  if(t.matches('[data-sq]')){ ui.q = t.value; $('#sres').innerHTML = searchHTML(t.value); return; }
+  if(t.matches('[data-set]')){ if(e.type === 'change'){ db.settings[t.dataset.set] = t.value.replace(',', '.'); save(); toast('Збережено'); } return; }
+  if(!ctx.s) return;
+  if(t.dataset.f){
+    const en = ctx.s.entries[+t.dataset.ei]; if(!en) return;
+    if(t.dataset.f === 'notes'){ en.notes = t.value; autoGrow(t); }
+    else en.sets[+t.dataset.si][t.dataset.f] = t.value.replace(',', '.');
+    touch(ctx.s); savedSoon();
+  }else if(t.dataset.sf){
+    if(t.dataset.sf === 'date' && !t.value) return;
+    ctx.s[t.dataset.sf] = t.value; if(t.tagName === 'TEXTAREA') autoGrow(t); touch(ctx.s); savedSoon();
+  }
+}
+document.addEventListener('input', onField);
+document.addEventListener('change', onField);
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') save(); else tick(); });
+
+/* Перетягування для зміни порядку */
+const sorters = {
+  programs: (a, b) => arrMove(db.programs, a, b),
+  workouts: (a, b) => { arrMove(ctx.p.workouts, a, b); touch(ctx.p); },
+  items: (a, b) => { arrMove(ctx.w.items, a, b); normalizeSS(ctx.w.items); touch(ctx.p); }
+};
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.handle'); if(!h) return;
+  const row = h.closest('[data-idx]'), list = row && row.parentElement; if(!list || !list.dataset.sort) return;
+  e.preventDefault();
+  const rows = [...list.children].filter(c => c.dataset.idx != null);
+  drag = {key:list.dataset.sort, rows, rects:rows.map(r => r.getBoundingClientRect()), from:rows.indexOf(row), to:rows.indexOf(row), y:e.clientY, row};
+  drag.h = drag.rects[drag.from].height;
+  row.classList.add('dragging');
+  try{ h.setPointerCapture(e.pointerId); }catch(_){}
+});
+document.addEventListener('pointermove', e => {
+  if(!drag) return; e.preventDefault();
+  const dy = e.clientY - drag.y, R = drag.rects, f = drag.from;
+  drag.row.style.transform = `translateY(${dy}px)`;
+  const c = R[f].top + R[f].height / 2 + dy; let to = f;
+  drag.rows.forEach((r, i) => { if(i === f) return; const mid = R[i].top + R[i].height / 2; let sh = 0;
+    if(i > f && c > mid){ sh = -drag.h; to++; } if(i < f && c < mid){ sh = drag.h; to--; } r.style.transform = sh ? `translateY(${sh}px)` : ''; });
+  drag.to = to;
+}, {passive:false});
+function endDrag(){
+  if(!drag) return; const d = drag; drag = null;
+  d.rows.forEach(r => { r.style.transform = ''; }); d.row.classList.remove('dragging');
+  if(d.to !== d.from){ sorters[d.key](d.from, d.to); save(); render(); }
+}
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+
+render(); tick();
+
+/* Офлайн-режим */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
